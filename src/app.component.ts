@@ -15,7 +15,6 @@ import { WindowTileComponent } from './components/ui/window-tile.component';
 import { TopBarComponent } from './components/ui/top-bar.component';
 import { Poem, POEMS, TRANSLATIONS } from './data/portfolio.data';
 
-declare var THREE: any;
 
 export interface WindowState {
   id: string;
@@ -56,7 +55,8 @@ export interface WindowState {
     '(window:mousemove)': 'onDragMove($event)',
     '(window:resize)': 'onResize()',
     '(document:mousemove)': 'onMouseMove($event)',
-    '(window:hashchange)': 'openFromHash()'
+    '(window:hashchange)': 'openFromHash()',
+    '(document:keydown.escape)': 'closeActive()'
   }
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -72,11 +72,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private elementRef = inject(ElementRef);
   private animationFrameId?: number;
-  private scene: any;
-  private camera: any;
-  private renderer: any;
-  private particles: any;
-  private clock = new THREE.Clock();
+  private clock = { start: performance.now(), getElapsedTime() { return (performance.now() - this.start) / 1000; } };
 
   mousePosition = signal({ x: 0, y: 0 });
   isMobile = signal(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
@@ -256,6 +252,11 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  closeActive(): void {
+    const id = this.activeWindowId();
+    if (id && this.windows()[id]?.isOpen) this.closeWindow(undefined, id);
+  }
+
   focusWindow(id: string): void {
     this.activeWindowId.set(id);
     const newZ = this.maxZIndex() + 1;
@@ -305,71 +306,57 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.dragOverWindowId.set(null);
   }
 
+  // Background: a faint field of ASCII characters that slowly drifts (replaces the 3D particles).
+  private ascii?: { ctx: CanvasRenderingContext2D; cols: number; rows: number; cells: number[] };
+  private readonly glyphs = ' .:-=+*#%@';
+
   initWebGL(): void {
-    const canvas = this.elementRef.nativeElement.querySelector('#bg-canvas');
+    const canvas = this.elementRef.nativeElement.ownerDocument.querySelector('#bg-canvas') as HTMLCanvasElement | null;
     if (!canvas) return;
-    this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    this.renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-
-    const particleCount = 15000;
-    const positions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount * 3; i++) {
-      positions[i] = (Math.random() - 0.5) * 25;
-    }
-
-    const particlesGeometry = new THREE.BufferGeometry();
-    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-
-    const particlesMaterial = new THREE.PointsMaterial({
-      color: 0xf472b6,
-      size: 0.05,
-      blending: THREE.AdditiveBlending,
-      transparent: true,
-      opacity: 0.8,
-      sizeAttenuation: true,
-    });
-
-    this.particles = new THREE.Points(particlesGeometry, particlesMaterial);
-    this.scene.add(this.particles);
-
-    this.camera.position.z = 20;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    this.ascii = { ctx, cols: 0, rows: 0, cells: [] };
+    this.resizeAscii();
     this.animateWebGL();
+  }
+
+  private resizeAscii(): void {
+    if (!this.ascii) return;
+    const c = this.ascii.ctx.canvas;
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    this.ascii.cols = Math.ceil(c.width / 12);
+    this.ascii.rows = Math.ceil(c.height / 18);
+    this.ascii.cells = [];
   }
 
   animateWebGL = () => {
     this.animationFrameId = requestAnimationFrame(this.animateWebGL);
-    const elapsedTime = this.clock.getElapsedTime();
-
-    const targetRotationX = this.mousePosition().y * 0.5;
-    const targetRotationY = this.mousePosition().x * 0.5;
-
-    if (this.particles) {
-      const positions = this.particles.geometry.attributes.position.array;
-      for (let i = 0; i < positions.length; i += 3) {
-        positions[i + 1] += Math.sin(elapsedTime * 2 + positions[i] * 0.5) * 0.002;
+    const a = this.ascii;
+    if (!a) return;
+    const t = this.clock.getElapsedTime();
+    if (Math.floor(t * 8) === (a as any).lastTick) return; // ~8 fps is plenty
+    (a as any).lastTick = Math.floor(t * 8);
+    const { ctx, cols, rows } = a;
+    const m = this.mousePosition();
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.font = '12px "Fira Code", monospace';
+    ctx.fillStyle = 'rgba(195, 199, 207, 0.09)';
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const v = Math.sin(x * 0.18 + t * 0.6 + m.x) + Math.sin(y * 0.22 - t * 0.4 + m.y) + Math.sin((x + y) * 0.07 + t * 0.3);
+        const i = Math.floor(((v + 3) / 6) * (this.glyphs.length - 1));
+        const g = this.glyphs[Math.max(0, Math.min(this.glyphs.length - 1, i))];
+        if (g !== ' ') ctx.fillText(g, x * 12, y * 18 + 12);
       }
-      this.particles.geometry.attributes.position.needsUpdate = true;
-
-      this.particles.rotation.x += (targetRotationX - this.particles.rotation.x) * 0.02;
-      this.particles.rotation.y += (targetRotationY - this.particles.rotation.y) * 0.02;
-      this.particles.rotation.z += 0.002;
-
-      this.particles.material.size = 0.06 + Math.sin(elapsedTime * 3) * 0.02;
     }
-
-    this.renderer.render(this.scene, this.camera);
   }
 
   onResize(): void {
     if (typeof window !== 'undefined') {
       this.isMobile.set(window.innerWidth < 768);
     }
-    if (!this.camera || !this.renderer) return;
-    this.camera.aspect = window.innerWidth / window.innerHeight;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.resizeAscii();
   }
 
   onMouseMove(event: MouseEvent) {

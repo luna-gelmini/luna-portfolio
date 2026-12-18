@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="fixed top-0 left-0 right-0 z-[10000] bg-black/80 backdrop-blur-md border-b border-pink-500/20 flex-shrink-0 h-10 md:h-12 shadow-[0_0_15px_rgba(236,72,153,0.1)]">
+    <header class="fixed top-0 left-0 right-0 z-[10000] bg-[#0b0c0e] border-b border-silver-800 flex-shrink-0 h-10 md:h-12">
       <div class="w-full h-full px-4 flex items-center justify-between">
         <div class="font-mono text-xs md:text-sm text-pink-400/90 flex items-center gap-4">
           <div class="flex items-center gap-2">
@@ -26,21 +26,18 @@ import { CommonModule } from '@angular/common';
           </div>
         </div>
 
-        <div class="flex items-center space-x-1 bg-gray-900/50 p-1 rounded border border-gray-800 overflow-x-auto max-w-[70vw] md:max-w-none scrollbar-hide">
+        <div class="flex items-center space-x-1 p-1 border border-silver-800 overflow-x-auto max-w-[70vw] md:max-w-none scrollbar-hide">
           <ng-container *ngIf="currentWorkspace === 'dev'">
             @for (id of devWindows; track id) {
             <button (click)="toggleWindow.emit(id)"
               class="group relative px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono rounded-sm transition-all duration-200 flex-shrink-0"
-              [class.text-pink-400]="windows[id]?.isOpen" [class.bg-pink-500/10]="windows[id]?.isOpen"
-              [class.text-gray-500]="!windows[id]?.isOpen" [class.hover:text-gray-300]="!windows[id]?.isOpen">
+              [class.bg-silver-300]="windows[id]?.isOpen" [class.text-black]="windows[id]?.isOpen"
+              [class.text-silver-600]="!windows[id]?.isOpen" [class.hover:text-silver-200]="!windows[id]?.isOpen">
               {{ id }}
-              @if(windows[id]?.isOpen) {
-              <span class="absolute -bottom-[6px] left-1/2 -translate-x-1/2 w-1 h-1 bg-pink-500 rounded-full shadow-[0_0_5px_#ec4899]"></span>
-              }
             </button>
             }
             <a href="/store"
-              class="px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono rounded-sm text-purple-400 hover:text-pink-400 flex-shrink-0">store</a>
+              class="px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono rounded-sm text-silver-300 hover:bg-silver-300 hover:text-black flex-shrink-0 border border-silver-700">store ↗</a>
           </ng-container>
 
           <ng-container *ngIf="currentWorkspace === 'poetry'">
