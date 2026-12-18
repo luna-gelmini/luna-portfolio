@@ -15,6 +15,9 @@ import { WindowTileComponent } from './components/ui/window-tile.component';
 import { TopBarComponent } from './components/ui/top-bar.component';
 import { Poem, POEMS, TRANSLATIONS } from './data/portfolio.data';
 import { startAsciiBackground } from './ascii-background';
+import { StoreComponent } from './store.component';
+import { VpmComponent } from './vpm.component';
+import { navigate, View, viewFromPath } from './nav';
 
 
 export interface WindowState {
@@ -37,6 +40,8 @@ export interface WindowState {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    StoreComponent,
+    VpmComponent,
     CommonModule,
     FetchComponent,
     AboutComponent,
@@ -57,6 +62,8 @@ export interface WindowState {
     '(window:resize)': 'onResize()',
     '(document:mousemove)': 'onMouseMove($event)',
     '(window:hashchange)': 'openFromHash()',
+    '(window:popstate)': 'syncView()',
+    '(document:click)': 'onLinkClick($event)',
     '(document:keydown.escape)': 'closeActive()'
   }
 })
@@ -161,7 +168,33 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     return 'span ' + span;
   }
 
+  // Which page of the SPA is shown; the URL is the source of truth.
+  view = signal<View>(viewFromPath(location.pathname));
+
+  syncView(): void {
+    this.view.set(viewFromPath(location.pathname));
+    const titles: Record<View, string> = { desktop: 'ladyluh ~ $', store: 'ladyluh ~/store $', vpm: 'ladyluh ~/vpm $' };
+    document.title = titles[this.view()];
+    const anchor = location.hash.slice(1);
+    setTimeout(() => {
+      const el = anchor ? document.getElementById(anchor) : null;
+      if (el) el.scrollIntoView();
+      else document.querySelector('main')?.scrollTo(0, 0);
+    });
+  }
+
+  // Same-site links to /, /store and /vpm switch the view instead of reloading.
+  onLinkClick(e: MouseEvent): void {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as HTMLElement).closest?.('a') as HTMLAnchorElement | null;
+    if (!a || a.target === '_blank' || a.origin !== location.origin) return;
+    if (!['/', '/store', '/vpm'].includes(a.pathname.replace(/(.)\/+$/, '$1'))) return;
+    e.preventDefault();
+    navigate(a.pathname + a.hash);
+  }
+
   ngOnInit(): void {
+    this.syncView();
     this.updateTime();
     this.intervalId = setInterval(() => this.updateTime(), 1000);
 
@@ -183,7 +216,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   // Old client links (ladyluh.dev/#commissions) now go to the store page.
   openFromHash(): void {
     if (typeof window === 'undefined' || window.location.hash !== '#commissions') return;
-    window.location.replace('/store#commissions');
+    history.replaceState(null, '', '/store#commissions');
+    this.syncView();
   }
 
   updateTime(): void {
@@ -196,6 +230,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   toggleWindow(id: string): void {
+    if (this.view() !== 'desktop') {
+      navigate('/');
+      if (this.windows()[id].isOpen) { this.activeWindowId.set(id); return; }
+    }
     this.windows.update(windows => {
       windows[id].isOpen = !windows[id].isOpen;
       return { ...windows };
@@ -252,6 +290,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   closeActive(): void {
+    if (this.view() !== 'desktop') return;
     const id = this.activeWindowId();
     if (id && this.windows()[id]?.isOpen) this.closeWindow(undefined, id);
   }

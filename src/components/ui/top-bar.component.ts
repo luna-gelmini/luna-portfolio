@@ -31,15 +31,17 @@ import { CommonModule } from '@angular/common';
             @for (id of devWindows; track id) {
             <button (click)="toggleWindow.emit(id)"
               class="group relative px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono rounded-sm transition-all duration-200 flex-shrink-0"
-              [class.bg-silver-300]="windows[id]?.isOpen" [class.text-black]="windows[id]?.isOpen"
-              [class.text-silver-600]="!windows[id]?.isOpen" [class.hover:text-silver-200]="!windows[id]?.isOpen">
+              [class.bg-silver-300]="view === 'desktop' && windows[id]?.isOpen" [class.text-black]="view === 'desktop' && windows[id]?.isOpen"
+              [class.text-silver-600]="view !== 'desktop' || !windows[id]?.isOpen" [class.hover:text-silver-200]="!windows[id]?.isOpen">
               {{ id }}
             </button>
             }
             <a href="/store"
-              class="px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono rounded-sm text-silver-300 hover:bg-silver-300 hover:text-black flex-shrink-0 border border-silver-700">store ↗</a>
+              class="px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono flex-shrink-0 border border-silver-700 hover:bg-silver-300 hover:text-black"
+              [class.bg-silver-300]="view === 'store'" [class.text-black]="view === 'store'" [class.text-silver-300]="view !== 'store'">store</a>
             <a href="/vpm"
-              class="px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono rounded-sm text-silver-300 hover:bg-silver-300 hover:text-black flex-shrink-0 border border-silver-700">vpm ↗</a>
+              class="px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono flex-shrink-0 border border-silver-700 hover:bg-silver-300 hover:text-black"
+              [class.bg-silver-300]="view === 'vpm'" [class.text-black]="view === 'vpm'" [class.text-silver-300]="view !== 'vpm'">vpm</a>
           </ng-container>
 
           <ng-container *ngIf="currentWorkspace === 'poetry'">
@@ -87,6 +89,7 @@ export class TopBarComponent {
   @Input() windows: any = {};
   @Input() activeWindowId: string | null = null;
   @Input() currentTime = '';
+  @Input() view = 'desktop';
 
   @Output() setWorkspace = new EventEmitter<'dev' | 'poetry'>();
   @Output() toggleWindow = new EventEmitter<string>();

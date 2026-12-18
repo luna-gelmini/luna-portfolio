@@ -1,26 +1,17 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { loadVpm, VpmPackage } from './vpm-feed';
+import { navigate } from './nav';
 import { CommissionsComponent } from './components/apps/commissions.component';
 import { STORE } from './data/portfolio.data';
-import { startAsciiBackground } from './ascii-background';
 
-// Standalone /store page: shop items (Stripe Payment Links) + commission prices.
+// /store view inside the portfolio SPA: shop items (Stripe Payment Links) + commission prices.
 @Component({
-  selector: 'app-root',
+  selector: 'app-store-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommissionsComponent],
-  host: { '(document:mousemove)': 'onMouseMove($event)' },
   template: `
-    <div class="h-[100dvh] w-full overflow-y-auto text-silver-300 antialiased selection:bg-silver-300 selection:text-black">
-      <header class="sticky top-0 z-10 bg-[#0a0d12] border-b border-silver-800 h-10 md:h-12">
-        <div class="max-w-4xl mx-auto h-full px-4 flex items-center justify-between text-xs md:text-sm">
-          <div class="text-silver-300 flex items-center gap-2"><span class="text-silver-500">➜</span> ~/store</div>
-          <a href="/" class="px-2 py-0.5 border border-silver-700 text-silver-300 hover:bg-silver-300 hover:text-black">cd ~/portfolio</a>
-        </div>
-      </header>
-
-      <main class="max-w-4xl mx-auto px-4 py-8 space-y-8 pb-14">
+      <main class="max-w-4xl mx-auto px-4 py-8 space-y-8 pb-4">
         <fieldset class="tui active bg-[#0a0d12]/70 px-4 pb-4">
           <legend class="bg-silver-300 text-black text-xs font-bold">[ ./shop ]</legend>
           <p class="text-silver-600 text-xs md:text-sm mt-2"><span class="text-silver-300">luna&#64;ladyluh</span>:~$ ls ./shop</p>
@@ -63,14 +54,6 @@ import { startAsciiBackground } from './ascii-background';
           <div class="mt-2"><app-commissions email="contact@ladyluh.dev"></app-commissions></div>
         </fieldset>
       </main>
-
-      <footer class="fixed bottom-0 left-0 right-0 z-10 h-7 bg-[#0a0d12] border-t border-silver-800 px-3 flex items-center gap-4 text-[10px] md:text-xs text-silver-500 select-none">
-        <span><span class="text-silver-300">[b]</span> buy</span>
-        <span><span class="text-silver-300">[v]</span> vpm</span>
-        <span>payments by stripe · prices in USD</span>
-        <span class="ml-auto text-silver-600">luna&#64;ladyluh.dev</span>
-      </footer>
-    </div>
   `
 })
 export class StoreComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -80,24 +63,16 @@ export class StoreComponent implements OnInit, AfterViewInit, OnDestroy {
   async ngOnInit() {
     try { this.free.set(await loadVpm()); } catch { /* the /vpm link still works */ }
   }
-  private el = inject(ElementRef);
-  private mouse = { x: 0, y: 0 };
-  private stop?: () => void;
 
   ngAfterViewInit(): void {
-    const canvas = this.el.nativeElement.ownerDocument.querySelector('#bg-canvas') as HTMLCanvasElement | null;
-    if (canvas) this.stop = startAsciiBackground(canvas, () => this.mouse);
     document.addEventListener('keydown', this.onKey);
   }
 
-  ngOnDestroy(): void { this.stop?.(); document.removeEventListener('keydown', this.onKey); }
+  ngOnDestroy(): void { document.removeEventListener('keydown', this.onKey); }
 
   private onKey = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'v') window.location.href = '/vpm';
+    if (e.key === 'v') navigate('/vpm');
   };
 
-  onMouseMove(e: MouseEvent): void {
-    this.mouse = { x: (e.clientX / window.innerWidth) * 2 - 1, y: -(e.clientY / window.innerHeight) * 2 + 1 };
-  }
 }

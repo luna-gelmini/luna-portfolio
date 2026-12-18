@@ -7,13 +7,18 @@
       [windows]="windows()"
       [activeWindowId]="activeWindowId()"
       [currentTime]="currentTime()"
+      [view]="view()"
       (setWorkspace)="setWorkspace($event)"
       (toggleWindow)="toggleWindow($event)"
       (focusWindow)="focusWindow($event)">
     </app-top-bar>
 
     <main class="relative flex-grow w-full h-full mt-10 md:mt-12 mb-7 overflow-auto p-2">
-      @if (openWindows().length > 0) {
+      @if (view() === 'store') {
+      <app-store-page></app-store-page>
+      } @else if (view() === 'vpm') {
+      <app-vpm-page></app-vpm-page>
+      } @else if (openWindows().length > 0) {
       <div class="w-full min-h-full md:h-full grid gap-2"
         [class]="isMobile() ? 'grid-cols-1 auto-rows-min' : (openWindows().length === 1 ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-' + gridCols())"
         [style.grid-template-columns]="isMobile() ? '1fr' : 'repeat(' + gridCols() + ', 1fr)'"
@@ -104,10 +109,24 @@
 
     <!-- Key hint bar -->
     <footer class="fixed bottom-0 left-0 right-0 z-[10000] h-7 bg-[#0a0d12] border-t border-silver-800 px-3 flex items-center gap-4 text-[10px] md:text-xs text-silver-500 select-none">
-      <span><span class="text-silver-300">[drag]</span> swap</span>
-      <span><span class="text-silver-300">[x]</span> close</span>
-      <span class="hidden md:inline"><span class="text-silver-300">[esc]</span> close active</span>
-      <span class="hidden md:inline"><span class="text-silver-300">[bar]</span> open / hide</span>
+      @switch (view()) {
+        @case ('store') {
+        <span><span class="text-silver-300">[b]</span> buy</span>
+        <span><span class="text-silver-300">[v]</span> vpm</span>
+        <span class="hidden md:inline">payments by stripe · prices in USD</span>
+        }
+        @case ('vpm') {
+        <span><span class="text-silver-300">[a]</span> add to vcc</span>
+        <span><span class="text-silver-300">[c]</span> copy url</span>
+        <span class="hidden md:inline">free · open source</span>
+        }
+        @default {
+        <span><span class="text-silver-300">[drag]</span> swap</span>
+        <span><span class="text-silver-300">[x]</span> close</span>
+        <span class="hidden md:inline"><span class="text-silver-300">[esc]</span> close active</span>
+        <span class="hidden md:inline"><span class="text-silver-300">[bar]</span> open / hide</span>
+        }
+      }
       <span class="ml-auto text-silver-600">luna&#64;ladyluh.dev</span>
     </footer>
   </div>

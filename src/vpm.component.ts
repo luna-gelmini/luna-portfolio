@@ -1,27 +1,14 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
-import { startAsciiBackground } from './ascii-background';
+import { AfterViewInit, ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { VPM_URL } from './data/portfolio.data';
 import { loadVpm, VpmPackage } from './vpm-feed';
 
 // /vpm: the VRChat Creator Companion listing, read live from vpm.ladyluh.dev/index.json.
 @Component({
-  selector: 'app-root',
+  selector: 'app-vpm-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:mousemove)': 'onMouseMove($event)' },
   template: `
-    <div class="h-[100dvh] w-full overflow-y-auto text-silver-300 antialiased selection:bg-silver-300 selection:text-black">
-      <header class="sticky top-0 z-10 bg-[#0a0d12] border-b border-silver-800 h-10 md:h-12">
-        <div class="max-w-4xl mx-auto h-full px-4 flex items-center justify-between text-xs md:text-sm">
-          <div class="text-silver-300 flex items-center gap-2"><span class="text-silver-500">➜</span> ~/vpm</div>
-          <div class="flex gap-2">
-            <a href="/store" class="px-2 py-0.5 border border-silver-700 text-silver-300 hover:bg-silver-300 hover:text-black">store</a>
-            <a href="/" class="px-2 py-0.5 border border-silver-700 text-silver-300 hover:bg-silver-300 hover:text-black">cd ~/portfolio</a>
-          </div>
-        </div>
-      </header>
-
-      <main class="max-w-4xl mx-auto px-4 py-8 space-y-8 pb-14 text-xs md:text-sm">
+      <main class="max-w-4xl mx-auto px-4 py-8 space-y-8 pb-4 text-xs md:text-sm">
         <fieldset class="tui active bg-[#0a0d12]/70 px-4 pb-4">
           <legend class="bg-silver-300 text-black text-xs font-bold">[ ~/readme.md ]</legend>
           <p class="text-silver-600 mt-2"><span class="text-silver-300">luna&#64;ladyluh</span>:~$ cat readme.md</p>
@@ -60,13 +47,6 @@ import { loadVpm, VpmPackage } from './vpm-feed';
           }
         </fieldset>
       </main>
-
-      <footer class="fixed bottom-0 left-0 right-0 z-10 h-7 bg-[#0a0d12] border-t border-silver-800 px-3 flex items-center gap-4 text-[10px] md:text-xs text-silver-500 select-none">
-        <span><span class="text-silver-300">[a]</span> add to vcc</span>
-        <span><span class="text-silver-300">[c]</span> copy url</span>
-        <span class="ml-auto text-silver-600">free · open source</span>
-      </footer>
-    </div>
   `
 })
 export class VpmComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -75,21 +55,16 @@ export class VpmComponent implements OnInit, AfterViewInit, OnDestroy {
   packages = signal<VpmPackage[]>([]);
   error = signal<string | null>(null);
   copied = signal(false);
-  private el = inject(ElementRef);
-  private mouse = { x: 0, y: 0 };
-  private stop?: () => void;
 
   async ngOnInit() {
     try { this.packages.set(await loadVpm()); } catch (e: any) { this.error.set(e.message ?? 'failed to load'); }
   }
 
   ngAfterViewInit(): void {
-    const canvas = this.el.nativeElement.ownerDocument.querySelector('#bg-canvas') as HTMLCanvasElement | null;
-    if (canvas) this.stop = startAsciiBackground(canvas, () => this.mouse);
     document.addEventListener('keydown', this.onKey);
   }
 
-  ngOnDestroy(): void { this.stop?.(); document.removeEventListener('keydown', this.onKey); }
+  ngOnDestroy(): void { document.removeEventListener('keydown', this.onKey); }
 
   private onKey = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -101,7 +76,4 @@ export class VpmComponent implements OnInit, AfterViewInit, OnDestroy {
     navigator.clipboard?.writeText(this.url).then(() => { this.copied.set(true); setTimeout(() => this.copied.set(false), 1500); });
   }
 
-  onMouseMove(e: MouseEvent): void {
-    this.mouse = { x: (e.clientX / window.innerWidth) * 2 - 1, y: -(e.clientY / window.innerHeight) * 2 + 1 };
-  }
 }
