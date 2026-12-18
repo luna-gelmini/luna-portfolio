@@ -149,7 +149,6 @@ export const COMMISSIONS = {
 // leave it empty to show "coming soon".
 export const STORE: { name: string; price: string; description: string; link: string }[] = [
   { name: 'luna tools', price: '$?', description: 'unity tools i use to fix ripped avatars.', link: '' },
-  { name: 'avatar props', price: '$?', description: 'ready-to-drop props and accessories for vrchat.', link: '' },
 ];
 
 // VCC listing served from vpm.ladyluh.dev (read live by /vpm and the store's free tools).
