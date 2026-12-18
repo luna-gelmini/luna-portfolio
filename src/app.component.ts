@@ -32,6 +32,8 @@ export interface WindowState {
   zIndex: number;
   workspace?: 'dev' | 'poetry';
   poemId?: string;
+  // Minimized: hidden from the desktop but still marked in the top bar; its button restores it.
+  minimized?: boolean;
 }
 
 @Component({
@@ -106,7 +108,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   openWindows = computed(() => {
     return Object.values(this.windows())
-      .filter((w: WindowState) => w.isOpen && (!w.workspace || w.workspace === this.currentWorkspace()))
+      .filter((w: WindowState) => w.isOpen && !w.minimized && (!w.workspace || w.workspace === this.currentWorkspace()))
       .sort((a: WindowState, b: WindowState) => a.order - b.order);
   });
 
@@ -235,7 +237,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       if (this.windows()[id].isOpen) { this.activeWindowId.set(id); return; }
     }
     this.windows.update(windows => {
-      windows[id].isOpen = !windows[id].isOpen;
+      const w = windows[id];
+      if (w.minimized) { w.minimized = false; w.isOpen = true; }
+      else w.isOpen = !w.isOpen;
       return { ...windows };
     });
     this.activeWindowId.set(id);
@@ -277,10 +281,20 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.focusWindow(windowId);
   }
 
+  minimizeWindow(event: MouseEvent, id: string): void {
+    event.stopPropagation();
+    this.windows.update(windows => {
+      windows[id].minimized = true;
+      return { ...windows };
+    });
+    if (this.activeWindowId() === id) this.activeWindowId.set(this.openWindows()[0]?.id ?? null);
+  }
+
   closeWindow(event: MouseEvent | undefined, id: string): void {
     if (event) event.stopPropagation();
     this.windows.update(windows => {
       windows[id].isOpen = false;
+      windows[id].minimized = false;
       return { ...windows };
     });
     if (this.activeWindowId() === id) {

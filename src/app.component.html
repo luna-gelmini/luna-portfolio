@@ -33,6 +33,7 @@
             [isDragOver]="dragOverWindowId() === window.id"
             (focus)="focusWindow(window.id)"
             (dragStart)="onDragStart($event, window.id)"
+            (minimize)="minimizeWindow($event, window.id)"
             (close)="closeWindow($event, window.id)">
             
             @switch (window.id) {

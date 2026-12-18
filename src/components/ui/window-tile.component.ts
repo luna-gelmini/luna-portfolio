@@ -18,8 +18,8 @@ import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter } from 
       </legend>
 
       <div class="absolute top-0 right-2 flex gap-1 text-[10px] md:text-xs text-silver-600 bg-[#0a0d12] px-1 -translate-y-px select-none">
-        <button class="hover:text-silver-200">[-]</button>
-        <button (click)="close.emit($event)" class="hover:text-silver-200">[x]</button>
+        <button (click)="minimize.emit($event)" title="minimize" class="hover:text-silver-200">[-]</button>
+        <button (click)="close.emit($event)" title="close" class="hover:text-silver-200">[x]</button>
       </div>
 
       <ng-content></ng-content>
@@ -40,5 +40,6 @@ export class WindowTileComponent {
 
   @Output() focus = new EventEmitter<void>();
   @Output() dragStart = new EventEmitter<MouseEvent>();
+  @Output() minimize = new EventEmitter<MouseEvent>();
   @Output() close = new EventEmitter<MouseEvent>();
 }

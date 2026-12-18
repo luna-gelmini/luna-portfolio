@@ -31,8 +31,9 @@ import { CommonModule } from '@angular/common';
             @for (id of devWindows; track id) {
             <button (click)="toggleWindow.emit(id)"
               class="group relative px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono rounded-sm transition-all duration-200 flex-shrink-0"
-              [class.bg-silver-300]="view === 'desktop' && windows[id]?.isOpen" [class.text-black]="view === 'desktop' && windows[id]?.isOpen"
-              [class.text-silver-600]="view !== 'desktop' || !windows[id]?.isOpen" [class.hover:text-silver-200]="!windows[id]?.isOpen">
+              [class.bg-silver-300]="view === 'desktop' && windows[id]?.isOpen && !windows[id]?.minimized" [class.text-black]="view === 'desktop' && windows[id]?.isOpen && !windows[id]?.minimized"
+              [class.outline]="windows[id]?.minimized" [class.outline-1]="windows[id]?.minimized" [class.outline-silver-600]="windows[id]?.minimized"
+              [class.text-silver-600]="view !== 'desktop' || !windows[id]?.isOpen || windows[id]?.minimized" [class.hover:text-silver-200]="!windows[id]?.isOpen">
               {{ id }}
             </button>
             }
