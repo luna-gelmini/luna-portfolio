@@ -10,7 +10,7 @@ import { COMMISSIONS } from '../../data/portfolio.data';
       <div class="flex flex-wrap items-baseline gap-x-3">
         <h2 class="text-base md:text-lg font-bold text-silver-100">avatar commissions</h2>
         <span class="text-[10px] px-1 bg-silver-300 text-black font-bold">open</span>
-        <span class="text-silver-600">vrchat · pc &amp; quest · USD</span>
+        <span class="text-silver-600">vrchat · pc &amp; quest</span>
       </div>
 
       <div class="space-y-1">

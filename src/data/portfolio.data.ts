@@ -138,7 +138,6 @@ export const COMMISSIONS = {
     { name: 'quest version', price: '+$20' },
     { name: 'gogo loco', price: '+$5' },
     { name: 'toggles', price: '+$5 ~ $15' },
-    { name: 'colour wheel', price: '+$5 each' },
     { name: 'ripped avatars', price: 'from $30' },
     { name: 'other stuff', price: 'just ask!' },
   ],

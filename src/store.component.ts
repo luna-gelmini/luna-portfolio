@@ -37,10 +37,10 @@ import { STORE } from './data/portfolio.data';
           <p class="text-silver-600 text-xs md:text-sm mt-2"><span class="text-silver-300">luna&#64;ladyluh</span>:~$ vpm list   <span class="text-silver-700"># free, install through the vcc</span></p>
           <div class="mt-2 text-xs md:text-sm">
             @for (p of free(); track p.id) {
-            <a [href]="p.repo || '/vpm'" target="_blank" rel="noopener" class="group flex flex-wrap gap-x-3 py-1 border-b border-dashed border-silver-900 hover:bg-silver-300 hover:text-black">
+            <a [href]="p.repo || '/vpm'" target="_blank" rel="noopener" class="group flex flex-wrap gap-x-3 py-2 border-b border-dashed border-silver-900 hover:bg-silver-300 hover:text-black">
               <span class="text-silver-100 font-bold group-hover:text-black">{{ p.name }}</span>
               <span class="text-silver-400 group-hover:text-black">v{{ p.version }}</span>
-              <span class="text-silver-500 group-hover:text-black truncate"># {{ p.description }}</span>
+              <span class="w-full text-silver-400 group-hover:text-black leading-relaxed"># {{ p.description }}</span>
             </a>
             } @empty {
             <p class="text-silver-500">loading<span class="blinking-cursor">_</span></p>
