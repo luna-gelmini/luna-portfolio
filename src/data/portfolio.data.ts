@@ -140,8 +140,8 @@ export const COMMISSIONS = {
     { name: 'ripped avatars', price: 'from $30' },
     { name: 'other stuff', price: 'just ask!' },
   ],
-  ripNote: "rips come in broken, so they take longer and cost more. i fix them with my own tools. i'm not responsible for the model's origin or license; it will be linked to your account.",
-  payment: "paid by stripe link. you get the total before i start.",
+  ripNote: "ripped avatars usually show up pretty broken, so they take more work and cost a bit more. heads up: it gets uploaded to your account, so where the model came from is on you.",
+  payment: "tell me what you need and i'll send you a quote. once you're happy with it, you pay through a stripe link and i get started.",
 };
 
 // Items for sale on /store. Put a Stripe Payment Link in `link`; leave it empty for "coming soon".
