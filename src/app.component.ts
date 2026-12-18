@@ -6,6 +6,7 @@ import { AboutComponent } from './components/apps/about.component';
 import { SkillsComponent } from './components/apps/skills.component';
 import { ProjectsComponent } from './components/apps/projects.component';
 import { ContactComponent } from './components/apps/contact.component';
+import { CommissionsComponent } from './components/apps/commissions.component';
 import { CmatrixComponent } from './components/apps/cmatrix.component';
 import { SnakeComponent } from './components/apps/snake.component';
 import { HtopComponent } from './components/apps/htop.component';
@@ -43,6 +44,7 @@ export interface WindowState {
     SkillsComponent,
     ProjectsComponent,
     ContactComponent,
+    CommissionsComponent,
     CmatrixComponent,
     SnakeComponent,
     HtopComponent,
@@ -55,7 +57,8 @@ export interface WindowState {
     '(window:mouseup)': 'onDragEnd()',
     '(window:mousemove)': 'onDragMove($event)',
     '(window:resize)': 'onResize()',
-    '(document:mousemove)': 'onMouseMove($event)'
+    '(document:mousemove)': 'onMouseMove($event)',
+    '(window:hashchange)': 'openFromHash()'
   }
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -89,6 +92,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     'snake': { id: 'snake', title: './snake_game', isOpen: false, order: 5, x: 200, y: 100, w: 400, h: 480, zIndex: 6, workspace: 'dev' },
     'htop': { id: 'htop', title: 'htop', isOpen: false, order: 6, x: 650, y: 150, w: 350, h: 350, zIndex: 7, workspace: 'dev' },
     'cmatrix': { id: 'cmatrix', title: 'cmatrix', isOpen: false, order: 7, x: 400, y: 250, w: 450, h: 350, zIndex: 8, workspace: 'dev' },
+    'commissions': { id: 'commissions', title: '~/commissions.md', isOpen: false, order: 8, x: 350, y: 150, w: 480, h: 420, zIndex: 9, workspace: 'dev' },
     'explorer': { id: 'explorer', title: "Luna's poems", isOpen: true, order: 0, x: 50, y: 50, w: 600, h: 450, zIndex: 1, workspace: 'poetry' },
   });
 
@@ -169,6 +173,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.updateTime();
     this.intervalId = setInterval(() => this.updateTime(), 1000);
 
+    this.openFromHash();
+
     (window as any).unlockPoetry = () => {
       this.isPoetryEnabled.set(true);
       console.log("Poetry workspace unlocked!");
@@ -180,6 +186,18 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.intervalId) clearInterval(this.intervalId);
     if (this.animationFrameId) cancelAnimationFrame(this.animationFrameId);
+  }
+
+  // ladyluh.dev/#commissions opens the commissions window (link for clients).
+  openFromHash(): void {
+    if (typeof window === 'undefined' || window.location.hash !== '#commissions') return;
+    this.currentWorkspace.set('dev');
+    this.windows.update(windows => {
+      windows['commissions'].isOpen = true;
+      windows['commissions'].order = -1;
+      return { ...windows };
+    });
+    this.focusWindow('commissions');
   }
 
   updateTime(): void {

@@ -129,3 +129,19 @@ export const POEMS: Poem[] = [
   { id: '32', title: 'No canto da sala', year: '', content: `Há infortúnios,\nHá algo de errado,\nHá ddor e desespero lá,\nHá vontade de gritar.\n\nNo canto dda mente,\nHá algo inocente,\nHá um amor imprudente,\n\nNo canto do coração,\nSó há gelo,\nNão há o calor da euforia.\n\nÉ o fim,\nO canto da alma,\nEle já virou marfim.` },
   { id: '33', title: 'No lado do bar', year: '', content: `Há um lugar,\nOnde sonhadores se encontram,\nOnde o amor é um fardo,\nOnde odiar é amar,\n\nNesta mesa sentam homens alterado,ss\nEnxergam um mundo azarado,\nMalditos sentimentos desgraçados.\n\nNesta Nesta noite o silêncio reina,\nO odor de álcool não me queima,\nNão há ninguém aqui na segunda-feira.\n\nChoram de lamentação,\nO bar fede a rum do teto ao porão,\nNesta mesa não há ninguém são.\n\nUm sente falta,\nUm sente desespero,\nO outro nem palavras mede.\n\nTriste destas almas,\nPobres almas de piche,\nMas o amor não desiste.\n\nE eu? Julgo sem conhecer,\nVejo sem entender,\nMas, eles lembram você.` }
 ];
+
+export const COMMISSIONS = {
+  // Discord username shown under the request button; leave empty to hide the line.
+  discord: '',
+  prices: [
+    { name: 'pc setup + upload', price: '$20' },
+    { name: 'quest version', price: '+$20' },
+    { name: 'gogo loco', price: '+$5' },
+    { name: 'toggles', price: '+$5 ~ $15' },
+    { name: 'colour wheel', price: '+$5 each' },
+    { name: 'ripped avatars', price: 'from $30' },
+    { name: 'other stuff', price: 'just ask!' },
+  ],
+  ripNote: "rips usually come in completely broken, so they take way longer. i fix them with tools i made myself, that's why they cost more. i'm not responsible for where the model came from or its license, you're the one uploading it.",
+  payment: "stripe link. tell me what you want and i'll give you the total before i start.",
+};

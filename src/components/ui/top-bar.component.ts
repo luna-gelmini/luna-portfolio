@@ -91,6 +91,6 @@ export class TopBarComponent {
   @Output() toggleWindow = new EventEmitter<string>();
   @Output() focusWindow = new EventEmitter<string>();
 
-  devWindows = ['about', 'projects', 'fetch', 'skills', 'contact', 'snake', 'htop', 'cmatrix'];
+  devWindows = ['about', 'projects', 'fetch', 'skills', 'contact', 'commissions', 'snake', 'htop', 'cmatrix'];
   Object = Object;
 }
