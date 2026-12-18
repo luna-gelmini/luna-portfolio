@@ -39,6 +39,8 @@ import { CommonModule } from '@angular/common';
               }
             </button>
             }
+            <a href="/store"
+              class="px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono rounded-sm text-purple-400 hover:text-pink-400 flex-shrink-0">store</a>
           </ng-container>
 
           <ng-container *ngIf="currentWorkspace === 'poetry'">
@@ -91,6 +93,6 @@ export class TopBarComponent {
   @Output() toggleWindow = new EventEmitter<string>();
   @Output() focusWindow = new EventEmitter<string>();
 
-  devWindows = ['about', 'projects', 'fetch', 'skills', 'contact', 'commissions', 'snake', 'htop', 'cmatrix'];
+  devWindows = ['about', 'projects', 'fetch', 'skills', 'contact', 'snake', 'htop', 'cmatrix'];
   Object = Object;
 }
