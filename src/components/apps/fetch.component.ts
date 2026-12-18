@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, Input, OnDestroy, OnInit, signal } from '@angular/core';
 
-// neofetch-style card: a howling wolf (for Lappland) next to live system info.
+// neofetch-style card with a howling wolf.
 const WOLF = String.raw`
                      .
                     / V\
@@ -61,7 +61,6 @@ export class FetchComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void { clearInterval(this.timer); }
 
-  // Top of the wolf lighter, bottom darker: same silver scale as the site.
   shade(i: number): string {
     const steps = ['#f2f6fb', '#e3eaf3', '#cdd8e6', '#b8c6d9', '#a2b3ca', '#8597b0', '#687a93'];
     return steps[Math.min(steps.length - 1, Math.floor(i * steps.length / WOLF.length))];

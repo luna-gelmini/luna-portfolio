@@ -6,7 +6,7 @@ import { STORE } from './data/portfolio.data';
 
 const FEATURED = 'dev.ladyluh.questkit';
 
-// /store view inside the portfolio SPA: shop items (Stripe Payment Links) + commission prices.
+// /store view: commission prices, shop items and the free VPM tools.
 @Component({
   selector: 'app-store-page',
   standalone: true,

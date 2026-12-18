@@ -1,4 +1,4 @@
-// Background of flowing letters (Midjourney-style). Two diagonal waves cross the screen;
+// Background of flowing letters. Two diagonal waves cross the screen;
 // where a wave passes, cells "decode" through random glyphs and glow brighter. A ripple
 // follows the mouse. Draws at ~20 fps on the given canvas; returns a stop function.
 

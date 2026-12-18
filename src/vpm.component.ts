@@ -2,7 +2,6 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, OnDestroy, OnInit, s
 import { VPM_URL } from './data/portfolio.data';
 import { loadVpm, VpmPackage } from './vpm-feed';
 
-// /vpm: the VRChat Creator Companion listing, read live from vpm.ladyluh.dev/index.json.
 @Component({
   selector: 'app-vpm-page',
   standalone: true,

@@ -168,7 +168,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     return 'span ' + span;
   }
 
-  // Which page of the SPA is shown; the URL is the source of truth.
   view = signal<View>(viewFromPath(location.pathname));
 
   syncView(): void {
@@ -183,7 +182,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  // Same-site links to /, /store and /vpm switch the view instead of reloading.
   onLinkClick(e: MouseEvent): void {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = (e.target as HTMLElement).closest?.('a') as HTMLAnchorElement | null;
@@ -344,7 +342,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.dragOverWindowId.set(null);
   }
 
-  // Background: flowing letters, shared with /store (see ascii-background.ts).
   private stopAscii?: () => void;
 
   initWebGL(): void {

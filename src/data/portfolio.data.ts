@@ -131,7 +131,6 @@ export const POEMS: Poem[] = [
 ];
 
 export const COMMISSIONS = {
-  // Discord username: the main way clients reach me.
   discord: '@ketamiiaa',
   prices: [
     { name: 'pc setup + upload', price: '$20' },
@@ -145,8 +144,8 @@ export const COMMISSIONS = {
   payment: "paid by stripe link. you get the total before i start.",
 };
 
-// Items on ladyluh.dev/store. Put a Stripe Payment Link in `link` to enable ./buy;
-// leave it empty to show "coming soon".
+// Items for sale on /store. Put a Stripe Payment Link in `link`; leave it empty for "coming soon".
+// The shop panel is hidden while this list is empty.
 export const STORE: { name: string; price: string; description: string; link: string }[] = [];
 
 // VCC listing served from vpm.ladyluh.dev (read live by /vpm and the store's free tools).

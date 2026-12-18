@@ -26,7 +26,6 @@ const NAMES: Record<string, string> = {
   'dev.ladyluh.visememaker': 'Visemix',
 };
 
-// Latest version of every package in the VCC listing.
 export async function loadVpm(): Promise<VpmPackage[]> {
   const res = await fetch(VPM_URL, { cache: 'no-cache' });
   if (!res.ok) throw new Error('request failed (' + res.status + ')');
