@@ -12,7 +12,7 @@ import { CommonModule } from '@angular/common';
         <div class="font-mono text-xs md:text-sm text-pink-400/90 flex items-center gap-4">
           <div class="flex items-center gap-2">
             <span class="text-purple-500">➜</span>
-            <span>luna@ladyluh</span>
+            <span>luna&#64;ladyluh</span>
           </div>
 
           <div *ngIf="isPoetryEnabled" class="hidden md:flex items-center border border-silver-800 p-0.5 ml-4">
