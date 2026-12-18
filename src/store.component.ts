@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, inject } from '@angular/core';
 import { CommissionsComponent } from './components/apps/commissions.component';
 import { STORE } from './data/portfolio.data';
+import { startAsciiBackground } from './ascii-background';
 
 // Standalone /store page: shop items (Stripe Payment Links) + commission prices.
 @Component({
@@ -8,48 +9,65 @@ import { STORE } from './data/portfolio.data';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommissionsComponent],
+  host: { '(document:mousemove)': 'onMouseMove($event)' },
   template: `
-    <div class="min-h-[100dvh] w-full bg-black text-gray-300 font-mono antialiased selection:bg-pink-400/20">
-      <header class="sticky top-0 z-10 bg-black/80 backdrop-blur-md border-b border-pink-500/20 h-10 md:h-12 shadow-[0_0_15px_rgba(236,72,153,0.1)]">
+    <div class="h-[100dvh] w-full overflow-y-auto text-silver-300 antialiased selection:bg-silver-300 selection:text-black">
+      <header class="sticky top-0 z-10 bg-[#0a0d12] border-b border-silver-800 h-10 md:h-12">
         <div class="max-w-4xl mx-auto h-full px-4 flex items-center justify-between text-xs md:text-sm">
-          <div class="text-pink-400/90 flex items-center gap-2">
-            <span class="text-purple-500">➜</span> ~/store
-          </div>
-          <a href="/" class="text-gray-500 hover:text-pink-400 transition-colors">cd ~/portfolio</a>
+          <div class="text-silver-300 flex items-center gap-2"><span class="text-silver-500">➜</span> ~/store</div>
+          <a href="/" class="px-2 py-0.5 border border-silver-700 text-silver-300 hover:bg-silver-300 hover:text-black">cd ~/portfolio</a>
         </div>
       </header>
 
-      <main class="max-w-4xl mx-auto px-4 py-8 space-y-10">
-        <section>
-          <p class="text-gray-500 text-xs md:text-sm"><span class="text-purple-500">➜</span> ls ./shop</p>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+      <main class="max-w-4xl mx-auto px-4 py-8 space-y-8 pb-14">
+        <fieldset class="tui active bg-[#0a0d12]/70 px-4 pb-4">
+          <legend class="bg-silver-300 text-black text-xs font-bold">[ ./shop ]</legend>
+          <p class="text-silver-600 text-xs md:text-sm mt-2"><span class="text-silver-300">luna&#64;ladyluh</span>:~$ ls ./shop</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
             @for (item of store; track item.name) {
-            <div class="flex flex-col bg-[#0a0a10] border border-gray-800 hover:border-pink-500/30 rounded-lg p-4 transition-colors">
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="text-gray-100 font-bold text-sm">{{ item.name }}</h3>
-                <span class="text-pink-400 font-bold text-sm whitespace-nowrap">{{ item.price }}</span>
-              </div>
-              <p class="text-gray-500 text-xs mt-2 flex-grow leading-relaxed">{{ item.description }}</p>
+            <fieldset class="tui flex flex-col px-3 pb-3">
+              <legend class="text-silver-200 text-xs font-bold">[ {{ item.name }} ]</legend>
+              <p class="text-silver-100 font-bold text-sm mt-1">{{ item.price }}</p>
+              <p class="text-silver-500 text-xs mt-2 flex-grow leading-relaxed"># {{ item.description }}</p>
               @if (item.link) {
               <a [href]="item.link" target="_blank" rel="noopener"
-                class="mt-4 text-center text-xs px-3 py-2 bg-gray-800 hover:bg-pink-600 text-white rounded transition-colors">./buy</a>
+                class="mt-3 text-center text-xs px-3 py-1.5 border border-silver-300 text-silver-100 hover:bg-silver-300 hover:text-black">[b] buy</a>
               } @else {
-              <span class="mt-4 text-center text-xs px-3 py-2 border border-dashed border-gray-700 text-gray-500 rounded">coming soon</span>
+              <span class="mt-3 text-center text-xs px-3 py-1.5 border border-dashed border-silver-800 text-silver-600">coming soon<span class="blinking-cursor">_</span></span>
               }
-            </div>
+            </fieldset>
             }
           </div>
-        </section>
+        </fieldset>
 
-        <section id="commissions" class="border border-gray-800 rounded-lg bg-[#0a0a10] p-4 md:p-6">
-          <app-commissions email="contact@ladyluh.dev"></app-commissions>
-        </section>
-
-        <p class="text-center text-[11px] text-gray-600 pb-4">payments are handled by stripe · prices in USD</p>
+        <fieldset id="commissions" class="tui bg-[#0a0d12]/70 px-4 md:px-6 pb-5">
+          <legend class="text-silver-300 text-xs font-bold">[ ~/commissions.md ]</legend>
+          <div class="mt-2"><app-commissions email="contact@ladyluh.dev"></app-commissions></div>
+        </fieldset>
       </main>
+
+      <footer class="fixed bottom-0 left-0 right-0 z-10 h-7 bg-[#0a0d12] border-t border-silver-800 px-3 flex items-center gap-4 text-[10px] md:text-xs text-silver-500 select-none">
+        <span><span class="text-silver-300">[b]</span> buy</span>
+        <span>payments by stripe · prices in USD</span>
+        <span class="ml-auto text-silver-600">luna&#64;ladyluh.dev</span>
+      </footer>
     </div>
   `
 })
-export class StoreComponent {
+export class StoreComponent implements AfterViewInit, OnDestroy {
   store = STORE;
+  private el = inject(ElementRef);
+  private mouse = { x: 0, y: 0 };
+  private stop?: () => void;
+
+  ngAfterViewInit(): void {
+    const canvas = this.el.nativeElement.ownerDocument.querySelector('#bg-canvas') as HTMLCanvasElement | null;
+    if (canvas) this.stop = startAsciiBackground(canvas, () => this.mouse);
+  }
+
+  ngOnDestroy(): void { this.stop?.(); }
+
+  onMouseMove(e: MouseEvent): void {
+    this.mouse = { x: (e.clientX / window.innerWidth) * 2 - 1, y: -(e.clientY / window.innerHeight) * 2 + 1 };
+  }
 }

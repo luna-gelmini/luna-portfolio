@@ -37,7 +37,7 @@ import { COMMISSIONS } from '../../data/portfolio.data';
       </div>
 
       <a href="mailto:{{email}}?subject=Avatar%20commission"
-        class="inline-block px-4 py-2 bg-gray-800 hover:bg-pink-600 text-white rounded transition-colors">
+        class="inline-block px-3 py-1.5 border border-silver-300 text-silver-100 hover:bg-silver-300 hover:text-black">
         ./request --email {{ email }}
       </a>
       @if (data.discord) {

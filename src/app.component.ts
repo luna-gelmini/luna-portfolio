@@ -14,6 +14,7 @@ import { NotepadComponent } from './components/apps/notepad.component';
 import { WindowTileComponent } from './components/ui/window-tile.component';
 import { TopBarComponent } from './components/ui/top-bar.component';
 import { Poem, POEMS, TRANSLATIONS } from './data/portfolio.data';
+import { startAsciiBackground } from './ascii-background';
 
 
 export interface WindowState {
@@ -71,8 +72,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private intervalId?: any;
 
   private elementRef = inject(ElementRef);
-  private animationFrameId?: number;
-  private clock = { start: performance.now(), getElapsedTime() { return (performance.now() - this.start) / 1000; } };
 
   mousePosition = signal({ x: 0, y: 0 });
   isMobile = signal(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
@@ -178,7 +177,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (this.intervalId) clearInterval(this.intervalId);
-    if (this.animationFrameId) cancelAnimationFrame(this.animationFrameId);
+    this.stopAscii?.();
   }
 
   // Old client links (ladyluh.dev/#commissions) now go to the store page.
@@ -306,73 +305,19 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.dragOverWindowId.set(null);
   }
 
-  // Background: flowing letters (Midjourney-style). Waves of characters cross the screen;
-  // where a wave passes, cells "decode" through random glyphs and glow brighter.
-  private ascii?: { ctx: CanvasRenderingContext2D; cols: number; rows: number; chars: string[]; last: number };
-  private readonly glyphs = 'abcdefghijklmnopqrstuvwxyz0123456789{}[]<>/\\|=+-*#%@$&.:;';
-  private readonly cw = 11;
-  private readonly ch = 17;
+  // Background: flowing letters, shared with /store (see ascii-background.ts).
+  private stopAscii?: () => void;
 
   initWebGL(): void {
     const canvas = this.elementRef.nativeElement.ownerDocument.querySelector('#bg-canvas') as HTMLCanvasElement | null;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    this.ascii = { ctx, cols: 0, rows: 0, chars: [], last: -1 };
-    this.resizeAscii();
-    this.animateWebGL();
-  }
-
-  private resizeAscii(): void {
-    if (!this.ascii) return;
-    const c = this.ascii.ctx.canvas;
-    c.width = window.innerWidth;
-    c.height = window.innerHeight;
-    this.ascii.cols = Math.ceil(c.width / this.cw);
-    this.ascii.rows = Math.ceil(c.height / this.ch);
-    this.ascii.chars = Array.from({ length: this.ascii.cols * this.ascii.rows }, () => this.randGlyph());
-  }
-
-  private randGlyph(): string {
-    return this.glyphs[Math.floor(Math.random() * this.glyphs.length)];
-  }
-
-  animateWebGL = () => {
-    this.animationFrameId = requestAnimationFrame(this.animateWebGL);
-    const a = this.ascii;
-    if (!a) return;
-    const t = this.clock.getElapsedTime();
-    const tick = Math.floor(t * 20);
-    if (tick === a.last) return; // ~20 fps
-    a.last = tick;
-    const { ctx, cols, rows, chars } = a;
-    const m = this.mousePosition();
-    const mx = (m.x + 1) / 2 * cols, my = (1 - m.y) / 2 * rows;
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.font = '13px "Fira Code", monospace';
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        // two diagonal waves + a ripple around the mouse
-        const w1 = Math.sin(x * 0.09 - y * 0.05 - t * 1.1);
-        const w2 = Math.sin(x * 0.04 + y * 0.11 + t * 0.7);
-        const d = Math.hypot(x - mx, (y - my) * 1.6);
-        const ripple = Math.max(0, 1 - d / 14) * (0.5 + 0.5 * Math.sin(d * 0.9 - t * 6));
-        const v = Math.max(0, (w1 + w2) / 2) ** 3 + ripple * 0.8;
-        if (v < 0.04) continue;
-        const i = y * cols + x;
-        if (Math.random() < v * 0.25) chars[i] = this.randGlyph();
-        const alpha = Math.min(0.55, 0.05 + v * 0.5);
-        ctx.fillStyle = 'rgba(184, 198, 217, ' + alpha.toFixed(3) + ')';
-        ctx.fillText(chars[i], x * this.cw, y * this.ch + 12);
-      }
-    }
+    if (canvas) this.stopAscii = startAsciiBackground(canvas, () => this.mousePosition());
   }
 
   onResize(): void {
     if (typeof window !== 'undefined') {
       this.isMobile.set(window.innerWidth < 768);
     }
-    this.resizeAscii();
+
   }
 
   onMouseMove(event: MouseEvent) {
