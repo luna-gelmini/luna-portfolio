@@ -18,6 +18,14 @@ function newer(a: string, b: string): boolean {
   return false;
 }
 
+// Names shown on the site, so a rename shows up before the next release of the package.
+const NAMES: Record<string, string> = {
+  'dev.ladyluh.questkit': 'QuestKit',
+  'dev.ladyluh.ps1ify': 'AvatarPSXify',
+  'dev.ladyluh.source2vrchat': 'Source2VRChat',
+  'dev.ladyluh.visememaker': 'Visemix',
+};
+
 // Latest version of every package in the VCC listing.
 export async function loadVpm(): Promise<VpmPackage[]> {
   const res = await fetch(VPM_URL, { cache: 'no-cache' });
@@ -30,7 +38,7 @@ export async function loadVpm(): Promise<VpmPackage[]> {
     const repo = (m.url ?? '').split('/releases/')[0];
     return {
       id,
-      name: m.displayName ?? id,
+      name: NAMES[id] ?? m.displayName ?? id,
       version: latest,
       description: m.description ?? '',
       repo,

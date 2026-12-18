@@ -147,9 +147,7 @@ export const COMMISSIONS = {
 
 // Items on ladyluh.dev/store. Put a Stripe Payment Link in `link` to enable ./buy;
 // leave it empty to show "coming soon".
-export const STORE: { name: string; price: string; description: string; link: string }[] = [
-  { name: 'luna tools', price: '$?', description: 'unity tools i use to fix ripped avatars.', link: '' },
-];
+export const STORE: { name: string; price: string; description: string; link: string }[] = [];
 
 // VCC listing served from vpm.ladyluh.dev (read live by /vpm and the store's free tools).
 export const VPM_URL = 'https://vpm.ladyluh.dev/index.json';
