@@ -7,7 +7,7 @@ export const TRANSLATIONS = {
   title: 'Systems & Automation Engineer',
   bio: 'High-performance systems engineer, specializing in P2P networks, real-time automation and reverse engineering.',
   aboutQuote: '"Any sufficiently advanced technology is indistinguishable from magic." — Arthur C. Clarke',
-  aboutIntro: 'Developer by vocation and engineer by passion. Through years of experience, I have learned reverse engineering, automation, building useful tools and systems. My main goal is to learn and share knowledge with others, so I created this portfolio to show my work and projects. Breaking down entire codebases and learning from them is one of my favorite things to do.',
+  aboutIntro: "I'm Luna, a software engineer who likes taking things apart to see how they work. Most of what I build comes from problems I actually ran into: reverse engineering, automation, firmware patches for my own SlimeVR trackers, a Java client library for Fluxer, and a set of Unity tools that turn PC VRChat avatars into Quest ones. Breaking down whole codebases and learning from them is still my favourite thing to do, and I publish what I make so other people can learn from it too.",
   contactTitle: 'Connect',
   contactText: 'Open for collaborations, interesting projects or just a good tech talk.',
   readyText: 'Welcome to my portfolio',
@@ -150,6 +150,8 @@ export const COMMISSIONS = {
 // leave it empty to show "coming soon".
 export const STORE: { name: string; price: string; description: string; link: string }[] = [
   { name: 'luna tools', price: '$?', description: 'unity tools i use to fix ripped avatars.', link: '' },
-  { name: 'quest kit', price: '$?', description: 'turns a pc avatar into a quest version that fits under 10 MB.', link: '' },
   { name: 'avatar props', price: '$?', description: 'ready-to-drop props and accessories for vrchat.', link: '' },
 ];
+
+// VCC listing served from vpm.ladyluh.dev (read live by /vpm and the store's free tools).
+export const VPM_URL = 'https://vpm.ladyluh.dev/index.json';

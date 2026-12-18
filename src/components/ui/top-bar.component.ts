@@ -38,6 +38,8 @@ import { CommonModule } from '@angular/common';
             }
             <a href="/store"
               class="px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono rounded-sm text-silver-300 hover:bg-silver-300 hover:text-black flex-shrink-0 border border-silver-700">store ↗</a>
+            <a href="/vpm"
+              class="px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono rounded-sm text-silver-300 hover:bg-silver-300 hover:text-black flex-shrink-0 border border-silver-700">vpm ↗</a>
           </ng-container>
 
           <ng-container *ngIf="currentWorkspace === 'poetry'">

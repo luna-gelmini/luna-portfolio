@@ -18,6 +18,10 @@
         {
             "source": "/store",
             "destination": "/index.html"
+        },
+        {
+            "source": "/vpm",
+            "destination": "/index.html"
         }
     ]
 }

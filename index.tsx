@@ -5,11 +5,13 @@ import { provideZonelessChangeDetection } from '@angular/core';
 
 import { AppComponent } from './src/app.component';
 import { StoreComponent } from './src/store.component';
+import { VpmComponent } from './src/vpm.component';
 
-// /store is its own page; everything else is the portfolio desktop.
-const isStore = typeof window !== 'undefined' && /^\/store\/?$/.test(window.location.pathname);
+// /store and /vpm are their own pages; everything else is the portfolio desktop.
+const path = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : '';
+const root = path === '/store' ? StoreComponent : path === '/vpm' ? VpmComponent : AppComponent;
 
-bootstrapApplication(isStore ? StoreComponent : AppComponent, {
+bootstrapApplication(root, {
   providers: [
     provideZonelessChangeDetection(),
   ],
