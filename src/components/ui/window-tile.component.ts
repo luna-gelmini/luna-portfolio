@@ -5,27 +5,21 @@ import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter } from 
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div [id]="window.id"
-      class="window-tile relative w-full h-full bg-[#0b0c0e] border flex flex-col overflow-hidden"
-      [class.border-silver-300]="isActive" [class.border-silver-800]="!isActive"
+    <fieldset [id]="window.id"
+      class="window-tile tui relative w-full h-full bg-[#0a0d12]/60 flex flex-col overflow-hidden px-1 pb-1"
+      [class.active]="isActive"
       [class.z-20]="isActive" [class.z-10]="!isActive"
       [class.opacity-50]="isDragging"
       (mousedown)="focus.emit()">
 
-      <!-- Title bar: inverted when the window is active -->
-      <div class="flex items-center px-2 h-7 select-none flex-shrink-0 border-b"
-        [class.bg-silver-300]="isActive" [class.text-black]="isActive" [class.border-silver-300]="isActive"
-        [class.border-silver-800]="!isActive" [class.text-silver-600]="!isActive">
+      <legend (mousedown)="dragStart.emit($event)" class="cursor-move select-none text-[10px] md:text-xs font-bold"
+        [class.bg-silver-300]="isActive" [class.text-black]="isActive" [class.text-silver-600]="!isActive">
+        [ {{ window.title }} ]
+      </legend>
 
-        <div (mousedown)="dragStart.emit($event)" class="flex-1 flex items-center cursor-move h-full text-[10px] md:text-xs font-bold tracking-wide">
-          [ {{ window.title }} ]
-        </div>
-
-        <div class="flex items-center gap-1 text-[10px] md:text-xs">
-          <button class="px-1 hover:underline">[-]</button>
-          <button class="px-1 hover:underline">[□]</button>
-          <button (click)="close.emit($event)" class="px-1 hover:underline">[x]</button>
-        </div>
+      <div class="absolute top-0 right-2 flex gap-1 text-[10px] md:text-xs text-silver-600 bg-[#0a0d12] px-1 -translate-y-px select-none">
+        <button class="hover:text-silver-200">[-]</button>
+        <button (click)="close.emit($event)" class="hover:text-silver-200">[x]</button>
       </div>
 
       <ng-content></ng-content>
@@ -35,7 +29,7 @@ import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter } from 
         <span class="text-silver-200 text-sm">[ drop to swap ]</span>
       </div>
       }
-    </div>
+    </fieldset>
   `
 })
 export class WindowTileComponent {

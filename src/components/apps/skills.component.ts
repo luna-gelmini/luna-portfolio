@@ -6,13 +6,18 @@ import { SKILLS } from '../../data/portfolio.data';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-      @for (skill of skills; track skill.name) {
-      <div class="flex flex-col items-center justify-center gap-2 bg-gray-900/50 hover:bg-gray-800 text-gray-400 hover:text-pink-400 py-4 px-3 rounded-md border border-gray-800 hover:border-pink-500/30 transition-all duration-300 group cursor-default">
-        <img [src]="skill.icon" [alt]="skill.name" class="w-10 h-10 grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition">
-        <span class="text-xs font-mono font-bold">{{ skill.name }}</span>
+    <div class="text-xs md:text-sm">
+      <p class="text-silver-600"><span class="text-silver-300">luna&#64;ladyluh</span>:~$ ./list-skills.sh</p>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-x-4 mt-2">
+        @for (skill of skills; track skill.name; let i = $index) {
+        <div class="flex items-center gap-2 py-0.5 hover:bg-silver-300 hover:text-black group">
+          <span class="text-silver-700 group-hover:text-black">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          <img [src]="skill.icon" [alt]="" class="w-3.5 h-3.5 grayscale opacity-60 group-hover:opacity-100">
+          <span class="text-silver-200 group-hover:text-black lowercase">{{ skill.name }}</span>
+        </div>
+        }
       </div>
-      }
+      <p class="text-silver-600 mt-2">[ok] {{ skills.length }} skills loaded</p>
     </div>
   `
 })

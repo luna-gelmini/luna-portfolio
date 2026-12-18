@@ -28,13 +28,13 @@
   <meta name="twitter:image" content="https://avatars.githubusercontent.com/u/theKerosen">
 
   <!-- Theme -->
-  <meta name="theme-color" content="#0b0c0e">
+  <meta name="theme-color" content="#0a0d12">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     // One "silver phosphor" colour: the old pink/purple/indigo classes all map to it.
     (function () {
-      var silver = { 50: '#f4f5f7', 100: '#e8eaee', 200: '#d5d8de', 300: '#c3c7cf', 400: '#b4b9c2', 500: '#9aa0aa', 600: '#7d838d', 700: '#5f646d', 800: '#3f434a', 900: '#25272c', 950: '#151619' };
+      var silver = { 50: '#f2f6fb', 100: '#e3eaf3', 200: '#cdd8e6', 300: '#b8c6d9', 400: '#a2b3ca', 500: '#8597b0', 600: '#687a93', 700: '#4d5c72', 800: '#323d4e', 900: '#1d2430', 950: '#11151c' };
       tailwind.config = { theme: { extend: { colors: { pink: silver, purple: silver, indigo: silver, silver: silver } } } };
     })();
   </script>
@@ -44,7 +44,7 @@
   <style>
     body {
       font-family: 'Fira Code', monospace;
-      background-color: #0b0c0e;
+      background-color: #0a0d12;
       overflow: hidden;
     }
 
@@ -73,8 +73,8 @@
       width: 100%;
       height: 100%;
       background: repeating-linear-gradient(0deg,
-          rgba(255, 255, 255, 0.025),
-          rgba(255, 255, 255, 0.025) 1px,
+          rgba(0, 0, 0, 0.25),
+          rgba(0, 0, 0, 0.25) 1px,
           transparent 1px,
           transparent 3px);
       pointer-events: none;
@@ -95,7 +95,7 @@
       }
 
       50% {
-        color: #c3c7cf;
+        color: #b8c6d9;
       }
     }
 
@@ -131,7 +131,7 @@
     }
 
     .drag-over {
-      outline: 1px solid #c3c7cf;
+      outline: 1px solid #b8c6d9;
     }
 
     .taskbar-btn {
@@ -153,12 +153,12 @@
     }
 
     ::-webkit-scrollbar-thumb {
-      background: #5f646d;
+      background: #4d5c72;
       border: 1px solid rgba(0, 0, 0, 0.3);
     }
 
     ::-webkit-scrollbar-thumb:hover {
-      background: #9aa0aa;
+      background: #8597b0;
     }
 
     ::-webkit-scrollbar-corner {
@@ -168,7 +168,7 @@
     /* Firefox scrollbar */
     * {
       scrollbar-width: thin;
-      scrollbar-color: #5f646d transparent;
+      scrollbar-color: #4d5c72 transparent;
     }
 
     /* Terminal look: square corners, no glass, no glow, no gradients, mono everywhere. */
@@ -180,7 +180,12 @@
       font-family: 'Fira Code', monospace !important;
     }
     [class*="bg-gradient-to-"] { background-image: none !important; }
-    .phosphor { text-shadow: 0 0 6px rgba(195, 199, 207, 0.25); }
+    /* Window frame with the title sitting on the top border, like a TUI panel. */
+    fieldset.tui { border: 1px solid #323d4e; min-width: 0; }
+    fieldset.tui.active { border-color: #b8c6d9; }
+    fieldset.tui > legend { padding: 0 6px; margin-left: 10px; }
+    body { text-shadow: 0 0 5px rgba(184, 198, 217, 0.18); }
+    .phosphor { text-shadow: 0 0 6px rgba(184, 198, 217, 0.35); }
     .window-tile { animation: window-open 0.15s steps(3) forwards; }
   </style>
   <script type="importmap">

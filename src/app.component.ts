@@ -306,16 +306,19 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.dragOverWindowId.set(null);
   }
 
-  // Background: a faint field of ASCII characters that slowly drifts (replaces the 3D particles).
-  private ascii?: { ctx: CanvasRenderingContext2D; cols: number; rows: number; cells: number[] };
-  private readonly glyphs = ' .:-=+*#%@';
+  // Background: flowing letters (Midjourney-style). Waves of characters cross the screen;
+  // where a wave passes, cells "decode" through random glyphs and glow brighter.
+  private ascii?: { ctx: CanvasRenderingContext2D; cols: number; rows: number; chars: string[]; last: number };
+  private readonly glyphs = 'abcdefghijklmnopqrstuvwxyz0123456789{}[]<>/\\|=+-*#%@$&.:;';
+  private readonly cw = 11;
+  private readonly ch = 17;
 
   initWebGL(): void {
     const canvas = this.elementRef.nativeElement.ownerDocument.querySelector('#bg-canvas') as HTMLCanvasElement | null;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    this.ascii = { ctx, cols: 0, rows: 0, cells: [] };
+    this.ascii = { ctx, cols: 0, rows: 0, chars: [], last: -1 };
     this.resizeAscii();
     this.animateWebGL();
   }
@@ -325,9 +328,13 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const c = this.ascii.ctx.canvas;
     c.width = window.innerWidth;
     c.height = window.innerHeight;
-    this.ascii.cols = Math.ceil(c.width / 12);
-    this.ascii.rows = Math.ceil(c.height / 18);
-    this.ascii.cells = [];
+    this.ascii.cols = Math.ceil(c.width / this.cw);
+    this.ascii.rows = Math.ceil(c.height / this.ch);
+    this.ascii.chars = Array.from({ length: this.ascii.cols * this.ascii.rows }, () => this.randGlyph());
+  }
+
+  private randGlyph(): string {
+    return this.glyphs[Math.floor(Math.random() * this.glyphs.length)];
   }
 
   animateWebGL = () => {
@@ -335,19 +342,28 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const a = this.ascii;
     if (!a) return;
     const t = this.clock.getElapsedTime();
-    if (Math.floor(t * 8) === (a as any).lastTick) return; // ~8 fps is plenty
-    (a as any).lastTick = Math.floor(t * 8);
-    const { ctx, cols, rows } = a;
+    const tick = Math.floor(t * 20);
+    if (tick === a.last) return; // ~20 fps
+    a.last = tick;
+    const { ctx, cols, rows, chars } = a;
     const m = this.mousePosition();
+    const mx = (m.x + 1) / 2 * cols, my = (1 - m.y) / 2 * rows;
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.font = '12px "Fira Code", monospace';
-    ctx.fillStyle = 'rgba(195, 199, 207, 0.09)';
+    ctx.font = '13px "Fira Code", monospace';
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
-        const v = Math.sin(x * 0.18 + t * 0.6 + m.x) + Math.sin(y * 0.22 - t * 0.4 + m.y) + Math.sin((x + y) * 0.07 + t * 0.3);
-        const i = Math.floor(((v + 3) / 6) * (this.glyphs.length - 1));
-        const g = this.glyphs[Math.max(0, Math.min(this.glyphs.length - 1, i))];
-        if (g !== ' ') ctx.fillText(g, x * 12, y * 18 + 12);
+        // two diagonal waves + a ripple around the mouse
+        const w1 = Math.sin(x * 0.09 - y * 0.05 - t * 1.1);
+        const w2 = Math.sin(x * 0.04 + y * 0.11 + t * 0.7);
+        const d = Math.hypot(x - mx, (y - my) * 1.6);
+        const ripple = Math.max(0, 1 - d / 14) * (0.5 + 0.5 * Math.sin(d * 0.9 - t * 6));
+        const v = Math.max(0, (w1 + w2) / 2) ** 3 + ripple * 0.8;
+        if (v < 0.04) continue;
+        const i = y * cols + x;
+        if (Math.random() < v * 0.25) chars[i] = this.randGlyph();
+        const alpha = Math.min(0.55, 0.05 + v * 0.5);
+        ctx.fillStyle = 'rgba(184, 198, 217, ' + alpha.toFixed(3) + ')';
+        ctx.fillText(chars[i], x * this.cw, y * this.ch + 12);
       }
     }
   }

@@ -1,4 +1,4 @@
-<div class="text-silver-300 leading-relaxed selection:bg-silver-300 selection:text-black antialiased overflow-hidden h-[100dvh] w-full bg-black">
+<div class="text-silver-300 leading-relaxed selection:bg-silver-300 selection:text-black antialiased overflow-hidden h-[100dvh] w-full">
   <div class="h-full flex flex-col relative z-10">
     <app-top-bar
       [activeWindowTitle]="windows()[activeWindowId() ?? '']?.title ?? 'Desktop'"
@@ -77,7 +77,7 @@
       @if (draggingWindowId()) {
       <div class="fixed pointer-events-none z-[9999] w-72 h-56 transform -translate-x-1/2 -translate-y-1/2 opacity-90 scale-95"
         [style.left.px]="dragX()" [style.top.px]="dragY()">
-        <div class="w-full h-full bg-[#0b0c0e] border border-silver-300 flex flex-col overflow-hidden">
+        <div class="w-full h-full bg-[#0a0d12] border border-silver-300 flex flex-col overflow-hidden">
           <div class="flex items-center justify-between px-3 h-8 bg-black/60 border-b border-pink-500/30">
             <span class="font-mono text-xs text-pink-400 font-bold truncate">{{ windows()[draggingWindowId()!].title }}</span>
             <div class="flex items-center gap-1">
@@ -103,7 +103,7 @@
     </main>
 
     <!-- Key hint bar -->
-    <footer class="fixed bottom-0 left-0 right-0 z-[10000] h-7 bg-[#0b0c0e] border-t border-silver-800 px-3 flex items-center gap-4 text-[10px] md:text-xs text-silver-500 select-none">
+    <footer class="fixed bottom-0 left-0 right-0 z-[10000] h-7 bg-[#0a0d12] border-t border-silver-800 px-3 flex items-center gap-4 text-[10px] md:text-xs text-silver-500 select-none">
       <span><span class="text-silver-300">[drag]</span> swap</span>
       <span><span class="text-silver-300">[x]</span> close</span>
       <span class="hidden md:inline"><span class="text-silver-300">[esc]</span> close active</span>

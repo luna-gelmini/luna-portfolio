@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="fixed top-0 left-0 right-0 z-[10000] bg-[#0b0c0e] border-b border-silver-800 flex-shrink-0 h-10 md:h-12">
+    <header class="fixed top-0 left-0 right-0 z-[10000] bg-[#0a0d12] border-b border-silver-800 flex-shrink-0 h-10 md:h-12">
       <div class="w-full h-full px-4 flex items-center justify-between">
         <div class="font-mono text-xs md:text-sm text-pink-400/90 flex items-center gap-4">
           <div class="flex items-center gap-2">
