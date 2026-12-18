@@ -70,7 +70,7 @@ export class FetchComponent implements OnInit, OnDestroy {
   private update(): void {
     this.rows.set([
       ['Name', this.developerName],
-      ['Role', 'software engineer'],
+      ['Role', 'freelance software engineer'],
       ['Host', 'ladyluh.dev'],
       ['Shell', 'fish'],
       ['Editor', 'neovim'],

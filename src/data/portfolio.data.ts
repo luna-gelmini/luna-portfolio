@@ -7,7 +7,7 @@ export const TRANSLATIONS = {
   title: 'Systems & Automation Engineer',
   bio: 'High-performance systems engineer, specializing in P2P networks, real-time automation and reverse engineering.',
   aboutQuote: '"Any sufficiently advanced technology is indistinguishable from magic." — Arthur C. Clarke',
-  aboutIntro: "I'm Luna, a software engineer who likes taking things apart to see how they work. Most of what I build comes from problems I actually ran into: reverse engineering, automation, firmware patches for my own SlimeVR trackers, a Java client library for Fluxer, and a set of Unity tools that turn PC VRChat avatars into Quest ones. Breaking down whole codebases and learning from them is still my favourite thing to do, and I publish what I make so other people can learn from it too.",
+  aboutIntro: "I'm Luna, a software engineer working for myself now. I like taking things apart to see how they work, and most of what I build comes from problems I actually ran into. Lately that's VRChat: QuestKit, which turns a PC avatar into a Quest version that fits, plus AvatarPSXify, Source2VRChat and Visemix, all free on my VPM. I also take avatar commissions, from simple uploads to fixing ripped projects. Outside of that: reverse engineering, firmware patches for my own SlimeVR trackers, and Fluxer4J, a Java client library for Fluxer. I publish what I make so other people can learn from it too.",
   contactTitle: 'Connect',
   contactText: 'Open for collaborations, interesting projects or just a good tech talk.',
   readyText: 'Welcome to my portfolio',
