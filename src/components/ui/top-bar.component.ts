@@ -8,8 +8,8 @@ import { CommonModule } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="fixed top-0 left-0 right-0 z-[10000] bg-[#0a0d12] border-b border-silver-800 flex-shrink-0 h-10 md:h-12">
-      <div class="w-full h-full px-4 flex items-center justify-between">
-        <div class="font-mono text-xs md:text-sm text-pink-400/90 flex items-center gap-4">
+      <div class="w-full h-full px-2 md:px-4 flex items-center justify-between gap-2">
+        <div class="hidden md:flex font-mono text-xs md:text-sm text-pink-400/90 items-center gap-4">
           <div class="flex items-center gap-2">
             <span class="text-purple-500">➜</span>
             <span>luna&#64;ladyluh</span>
@@ -26,7 +26,7 @@ import { CommonModule } from '@angular/common';
           </div>
         </div>
 
-        <div class="flex items-center space-x-1 p-1 border border-silver-800 overflow-x-auto max-w-[70vw] md:max-w-none scrollbar-hide">
+        <div class="flex items-center space-x-1 p-1 border border-silver-800 overflow-x-auto min-w-0 max-w-full scrollbar-hide">
           <ng-container *ngIf="currentWorkspace === 'dev'">
             @for (id of devWindows; track id) {
             <button (click)="toggleWindow.emit(id)"
@@ -73,8 +73,8 @@ import { CommonModule } from '@angular/common';
             }
           </ng-container>
 
-          <div class="w-[1px] h-4 bg-gray-800 mx-2 flex-shrink-0"></div>
-          <div class="font-mono text-xs text-purple-400/90 px-2 min-w-[50px] text-center flex-shrink-0">
+          <div class="hidden md:block w-[1px] h-4 bg-gray-800 mx-2 flex-shrink-0"></div>
+          <div class="hidden md:block font-mono text-xs text-purple-400/90 px-2 min-w-[50px] text-center flex-shrink-0">
             {{ currentTime }}
           </div>
         </div>

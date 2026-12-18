@@ -150,6 +150,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   getGridColumn(idx: number): string {
+    // One column on phones: a span here would add implicit columns and squeeze the windows.
+    if (this.isMobile()) return 'auto';
     const count = this.openWindows().length;
     const cols = this.gridCols();
     const lastRowStart = this.lastRowStartIndex();

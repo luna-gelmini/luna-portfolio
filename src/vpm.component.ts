@@ -8,7 +8,7 @@ import { loadVpm, VpmPackage } from './vpm-feed';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
       <main class="max-w-4xl mx-auto px-4 py-8 space-y-8 pb-4 text-xs md:text-sm">
-        <fieldset class="tui active bg-[#0a0d12]/70 px-4 pb-4">
+        <fieldset class="tui active bg-[#0a0d12]/95 md:bg-[#0a0d12]/70 px-4 pb-4">
           <legend class="bg-silver-300 text-black text-xs font-bold">[ ~/readme.md ]</legend>
           <p class="text-silver-600 mt-2"><span class="text-silver-300">luna&#64;ladyluh</span>:~$ cat readme.md</p>
           <p class="text-silver-200 mt-2 leading-relaxed">free unity tools for vrchat avatars. add the listing to the vrchat creator companion once, and it installs and updates them for you.</p>
@@ -19,7 +19,7 @@ import { loadVpm, VpmPackage } from './vpm-feed';
           </div>
         </fieldset>
 
-        <fieldset class="tui bg-[#0a0d12]/70 px-4 pb-4">
+        <fieldset class="tui bg-[#0a0d12]/95 md:bg-[#0a0d12]/70 px-4 pb-4">
           <legend class="text-silver-300 text-xs font-bold">[ ~/packages ]</legend>
           <p class="text-silver-600 mt-2"><span class="text-silver-300">luna&#64;ladyluh</span>:~$ vpm list</p>
           @if (error()) {

@@ -14,13 +14,13 @@ const FEATURED = 'dev.ladyluh.questkit';
   imports: [CommissionsComponent],
   template: `
       <main class="max-w-4xl mx-auto px-4 py-8 space-y-8 pb-4">
-        <fieldset id="commissions" class="tui active bg-[#0a0d12]/70 px-4 md:px-6 pb-5">
+        <fieldset id="commissions" class="tui active bg-[#0a0d12]/95 md:bg-[#0a0d12]/70 px-4 md:px-6 pb-5">
           <legend class="bg-silver-300 text-black text-xs font-bold">[ ~/commissions.md ]</legend>
           <div class="mt-2"><app-commissions email="contact@ladyluh.dev"></app-commissions></div>
         </fieldset>
 
         @if (store.length) {
-        <fieldset class="tui bg-[#0a0d12]/70 px-4 pb-4">
+        <fieldset class="tui bg-[#0a0d12]/95 md:bg-[#0a0d12]/70 px-4 pb-4">
           <legend class="text-silver-300 text-xs font-bold">[ ./shop ]</legend>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
             @for (item of store; track item.name) {
@@ -40,7 +40,7 @@ const FEATURED = 'dev.ladyluh.questkit';
         </fieldset>
         }
 
-        <fieldset class="tui bg-[#0a0d12]/70 px-4 pb-4">
+        <fieldset class="tui bg-[#0a0d12]/95 md:bg-[#0a0d12]/70 px-4 pb-4">
           <legend class="text-silver-300 text-xs font-bold">[ ./free ]</legend>
           <p class="text-silver-600 text-xs md:text-sm mt-2"><span class="text-silver-300">luna&#64;ladyluh</span>:~$ vpm list   <span class="text-silver-700"># free, install through the vcc</span></p>
           @if (featured(); as f) {

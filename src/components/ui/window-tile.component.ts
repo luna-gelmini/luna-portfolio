@@ -6,7 +6,7 @@ import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter } from 
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <fieldset [id]="window.id"
-      class="window-tile tui relative w-full h-full bg-[#0a0d12]/60 flex flex-col overflow-hidden px-1 pb-1"
+      class="window-tile tui relative w-full h-full bg-[#0a0d12]/95 md:bg-[#0a0d12]/60 flex flex-col overflow-hidden px-1 pb-1"
       [class.active]="isActive"
       [class.z-20]="isActive" [class.z-10]="!isActive"
       [class.opacity-50]="isDragging"
