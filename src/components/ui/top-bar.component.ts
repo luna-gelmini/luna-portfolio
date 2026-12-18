@@ -15,7 +15,7 @@ import { CommonModule } from '@angular/common';
             <span>{{ activeWindowTitle }}</span>
           </div>
 
-          <div *ngIf="isPoetryEnabled" class="hidden md:flex items-center bg-gray-900/80 rounded border border-gray-800 p-0.5 ml-4">
+          <div *ngIf="isPoetryEnabled" class="hidden md:flex items-center border border-silver-800 p-0.5 ml-4">
             <button (click)="setWorkspace.emit('dev')" class="px-2 py-0.5 text-[10px] font-bold transition-all rounded"
               [class.bg-pink-500]="currentWorkspace === 'dev'" [class.text-black]="currentWorkspace === 'dev'"
               [class.text-gray-500]="currentWorkspace !== 'dev'">DEV</button>
@@ -92,6 +92,6 @@ export class TopBarComponent {
   @Output() toggleWindow = new EventEmitter<string>();
   @Output() focusWindow = new EventEmitter<string>();
 
-  devWindows = ['about', 'projects', 'fetch', 'skills', 'contact', 'snake', 'htop', 'cmatrix'];
+  devWindows = ['about', 'projects', 'fetch', 'skills', 'contact'];
   Object = Object;
 }

@@ -7,18 +7,12 @@ import { Poem } from '../../data/portfolio.data';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (poem) {
-    <div class="max-w-2xl mx-auto py-8 px-4 font-serif text-black leading-relaxed">
-      <div class="mb-12 border-b border-gray-200 pb-4">
-        <h1 class="text-4xl font-light mb-2">{{ poem.title }}</h1>
-      </div>
-
-      <div class="whitespace-pre-line text-lg md:text-xl text-gray-800">
-        {{ poem.content }}
-      </div>
-
-      <div class="mt-20 flex justify-center text-gray-300">
-        <span class="text-2xl">❧</span>
-      </div>
+    <div class="max-w-2xl text-xs md:text-sm leading-relaxed">
+      <p class="text-silver-600"><span class="text-silver-300">luna&#64;ladyluh</span>:~/poems$ less "{{ poem.title }}.txt"</p>
+      <h1 class="text-silver-100 font-bold text-base md:text-lg mt-3">{{ poem.title }}</h1>
+      <p class="text-silver-700">{{ '─'.repeat(poem.title.length + 4) }}</p>
+      <div class="whitespace-pre-line text-silver-200 mt-3">{{ poem.content }}</div>
+      <p class="text-silver-600 mt-6">(END)</p>
     </div>
     }
   `

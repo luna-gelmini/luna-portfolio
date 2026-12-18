@@ -53,7 +53,7 @@
               }
               @default {
                 <div class="flex-grow overflow-y-auto overflow-x-hidden p-4 md:p-6 custom-scrollbar h-full flex flex-col"
-                  [class.bg-white]="window.id.startsWith('poem-')" [class.pt-10]="window.id.startsWith('poem-')">
+                  >
                   @if (window.id.startsWith('poem-')) {
                     <app-notepad [poem]="getPoemById(window.poemId)"></app-notepad>
                   } @else {
