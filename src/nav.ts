@@ -1,10 +1,9 @@
-// Client-side navigation for the SPA: change the URL without a reload and let
-// AppComponent (listening to popstate) switch the view.
-export type View = 'desktop' | 'store' | 'vpm';
+export type View = 'desktop' | 'store' | 'vpm' | 'notfound';
 
 export function viewFromPath(path: string): View {
   const p = path.replace(/\/+$/, '');
-  return p === '/store' ? 'store' : p === '/vpm' ? 'vpm' : 'desktop';
+  if (p === '' || p === '/index.html') return 'desktop';
+  return p === '/store' ? 'store' : p === '/vpm' ? 'vpm' : 'notfound';
 }
 
 export function navigate(path: string): void {

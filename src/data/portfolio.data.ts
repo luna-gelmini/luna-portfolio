@@ -7,7 +7,7 @@ export const TRANSLATIONS = {
   title: 'Systems & Automation Engineer',
   bio: 'High-performance systems engineer, specializing in P2P networks, real-time automation and reverse engineering.',
   aboutQuote: '"Any sufficiently advanced technology is indistinguishable from magic." — Arthur C. Clarke',
-  aboutIntro: "I'm Luna, a software engineer working for myself now. I like taking things apart to see how they work, and most of what I build comes from problems I actually ran into. Lately that's VRChat: QuestKit, which turns a PC avatar into a Quest version that fits, plus AvatarPSXify, Source2VRChat and Visemix, all free on my VPM. I also take avatar commissions, from simple uploads to fixing ripped projects. Outside of that: reverse engineering, firmware patches for my own SlimeVR trackers, and Fluxer4J, a Java client library for Fluxer. I publish what I make so other people can learn from it too.",
+  aboutIntro: "I like taking things apart to see how they work, and most of what I build comes from problems I actually ran into. Lately that's VRChat: QuestKit, which turns a PC avatar into a Quest version that fits, plus AvatarPSXify, Source2VRChat and Visemix, all free on my VPM. I also take avatar commissions, from simple uploads to fixing ripped projects. Outside of that: reverse engineering, firmware patches for my own SlimeVR trackers, and Fluxer4J, a Java client library for Fluxer. I publish what I make so other people can learn from it too.",
   contactTitle: 'Connect',
   contactText: 'Open for collaborations, interesting projects or just a good tech talk.',
   readyText: 'Welcome to my portfolio',
@@ -144,9 +144,6 @@ export const COMMISSIONS = {
   payment: "tell me what you need and i'll send you a quote. once you're happy with it, you pay through a stripe link and i get started.",
 };
 
-// Items for sale on /store. Put a Stripe Payment Link in `link`; leave it empty for "coming soon".
-// The shop panel is hidden while this list is empty.
 export const STORE: { name: string; price: string; description: string; link: string }[] = [];
 
-// VCC listing served from vpm.ladyluh.dev (read live by /vpm and the store's free tools).
 export const VPM_URL = 'https://vpm.ladyluh.dev/index.json';

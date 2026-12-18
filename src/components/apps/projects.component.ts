@@ -39,7 +39,6 @@ export class ProjectsComponent implements OnInit {
 
   async ngOnInit() {
     try {
-      // Fetch public repos from user 'iLadyLuh'
       const response = await fetch('https://api.github.com/users/luna-gelmini/repos?sort=updated&per_page=12');
       if (!response.ok) {
         throw new Error('request failed (' + response.status + ')');
@@ -55,7 +54,6 @@ export class ProjectsComponent implements OnInit {
           desc: repo.description,
           url: repo.html_url,
           stars: repo.stargazers_count,
-          // Use topics if available, fallback to language
           tech: repo.topics && repo.topics.length > 0 
             ? repo.topics 
             : (repo.language ? [repo.language] : [])

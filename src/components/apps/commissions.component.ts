@@ -50,10 +50,10 @@ export class CommissionsComponent implements OnInit, OnDestroy {
     if (e.key === 'd' && !e.ctrlKey && !e.metaKey && !e.altKey) this.copyDiscord();
   };
 
-  // Discord has no link that opens a DM by username, so copy it instead.
   copyDiscord(): void {
     navigator.clipboard?.writeText(this.data.discord.replace(/^@/, '')).then(() => {
       this.copied.set(true);
+      window.dispatchEvent(new Event('luna-cheer'));
       setTimeout(() => this.copied.set(false), 2500);
     });
   }

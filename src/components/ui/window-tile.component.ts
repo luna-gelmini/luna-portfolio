@@ -12,7 +12,7 @@ import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter } from 
       [class.opacity-50]="isDragging"
       (mousedown)="focus.emit()">
 
-      <legend (mousedown)="dragStart.emit($event)" class="cursor-move select-none text-[10px] md:text-xs font-bold"
+      <legend style="margin-inline-start:var(--legend-offset, 0px)" (mousedown)="dragStart.emit($event)" class="cursor-move select-none text-[10px] md:text-xs font-bold"
         [class.bg-silver-300]="isActive" [class.text-black]="isActive" [class.text-silver-600]="!isActive">
         [ {{ window.title }} ]
       </legend>

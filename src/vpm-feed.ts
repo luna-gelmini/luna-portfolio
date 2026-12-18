@@ -18,7 +18,6 @@ function newer(a: string, b: string): boolean {
   return false;
 }
 
-// Names shown on the site, so a rename shows up before the next release of the package.
 const NAMES: Record<string, string> = {
   'dev.ladyluh.questkit': 'QuestKit',
   'dev.ladyluh.ps1ify': 'AvatarPSXify',

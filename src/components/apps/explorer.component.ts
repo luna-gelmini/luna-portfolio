@@ -1,12 +1,15 @@
+import { MascotComponent } from '../ui/mascot.component';
 import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter } from '@angular/core';
 import { POEMS } from '../../data/portfolio.data';
 
 @Component({
   selector: 'app-explorer',
   standalone: true,
+  imports: [MascotComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-4 md:p-8">
+      <app-mascot class="hidden md:block float-right w-80 h-72" mode="poetry" />
       <div class="flex items-center gap-3 mb-8 border-b border-gray-800 pb-4">
         <div class="p-2 transition-all hover:scale-110 bg-purple-500/10 rounded border border-purple-500/30">
           <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

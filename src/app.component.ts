@@ -6,18 +6,17 @@ import { AboutComponent } from './components/apps/about.component';
 import { SkillsComponent } from './components/apps/skills.component';
 import { ProjectsComponent } from './components/apps/projects.component';
 import { ContactComponent } from './components/apps/contact.component';
-import { CmatrixComponent } from './components/apps/cmatrix.component';
-import { SnakeComponent } from './components/apps/snake.component';
-import { HtopComponent } from './components/apps/htop.component';
 import { ExplorerComponent } from './components/apps/explorer.component';
 import { NotepadComponent } from './components/apps/notepad.component';
 import { WindowTileComponent } from './components/ui/window-tile.component';
 import { TopBarComponent } from './components/ui/top-bar.component';
+import { MascotComponent } from './components/ui/mascot.component';
 import { Poem, POEMS, TRANSLATIONS } from './data/portfolio.data';
 import { startAsciiBackground } from './ascii-background';
 import { StoreComponent } from './store.component';
 import { VpmComponent } from './vpm.component';
 import { navigate, View, viewFromPath } from './nav';
+import { NotFoundComponent } from './not-found.component';
 
 
 export interface WindowState {
@@ -32,7 +31,6 @@ export interface WindowState {
   zIndex: number;
   workspace?: 'dev' | 'poetry';
   poemId?: string;
-  // Minimized: hidden from the desktop but still marked in the top bar; its button restores it.
   minimized?: boolean;
 }
 
@@ -41,7 +39,15 @@ export interface WindowState {
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
+  styles: [`
+    @media(min-width:1100px) and (min-height:720px) {
+      .luna-host {position:relative;padding:125px 0 0 82px;--legend-offset:104px}
+      .luna-host app-mascot.guest {top:133px;left:82px;width:280px;height:260px;z-index:21}
+    }
+    @media(max-height:719px) { .luna-host app-mascot.guest {display:none} }
+  `],
   imports: [
+    NotFoundComponent,
     StoreComponent,
     VpmComponent,
     CommonModule,
@@ -50,13 +56,11 @@ export interface WindowState {
     SkillsComponent,
     ProjectsComponent,
     ContactComponent,
-    CmatrixComponent,
-    SnakeComponent,
-    HtopComponent,
     ExplorerComponent,
     NotepadComponent,
     WindowTileComponent,
-    TopBarComponent
+    TopBarComponent,
+    MascotComponent
   ],
   host: {
     '(window:mouseup)': 'onDragEnd()',
@@ -84,16 +88,14 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   mousePosition = signal({ x: 0, y: 0 });
   isMobile = signal(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+  viewportWidth = signal(typeof window !== 'undefined' ? window.innerWidth : 1280);
 
   windows = signal<{ [key: string]: WindowState }>({
-    'about': { id: 'about', title: '~/about.md', isOpen: true, order: 0, x: 50, y: 50, w: 500, h: 350, zIndex: 1, workspace: 'dev' },
+    'about': { id: 'about', title: '~/whoami', isOpen: true, order: 0, x: 50, y: 50, w: 500, h: 350, zIndex: 1, workspace: 'dev' },
     'projects': { id: 'projects', title: '~/projects', isOpen: true, order: 1, x: 580, y: 50, w: 500, h: 400, zIndex: 2, workspace: 'dev' },
     'fetch': { id: 'fetch', title: 'fetch', isOpen: true, order: 2, x: 100, y: 420, w: 550, h: 280, zIndex: 3, workspace: 'dev' },
     'skills': { id: 'skills', title: './list-skills.sh', isOpen: true, order: 3, x: 680, y: 470, w: 400, h: 250, zIndex: 4, workspace: 'dev' },
     'contact': { id: 'contact', title: '/etc/contact', isOpen: true, order: 4, x: 300, y: 200, w: 380, h: 320, zIndex: 5, workspace: 'dev' },
-    'snake': { id: 'snake', title: './snake_game', isOpen: false, order: 5, x: 200, y: 100, w: 400, h: 480, zIndex: 6, workspace: 'dev' },
-    'htop': { id: 'htop', title: 'htop', isOpen: false, order: 6, x: 650, y: 150, w: 350, h: 350, zIndex: 7, workspace: 'dev' },
-    'cmatrix': { id: 'cmatrix', title: 'cmatrix', isOpen: false, order: 7, x: 400, y: 250, w: 450, h: 350, zIndex: 8, workspace: 'dev' },
     'explorer': { id: 'explorer', title: "Luna's poems", isOpen: true, order: 0, x: 50, y: 50, w: 600, h: 450, zIndex: 1, workspace: 'poetry' },
   });
 
@@ -112,6 +114,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       .sort((a: WindowState, b: WindowState) => a.order - b.order);
   });
 
+  showLuna = computed(() => !this.isMobile() && this.currentWorkspace() === 'dev' && this.openWindows().length === 5);
+
   gridLayout = computed(() => {
     const count = this.openWindows().length;
     const layouts: { [key: number]: { cols: number; rows: number } } = {
@@ -127,6 +131,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       9: { cols: 3, rows: 3 },
     };
 
+    const fit = Math.max(1, Math.floor(this.viewportWidth() / 400));
+    if (layouts[count] && layouts[count].cols > fit) {
+      return { cols: fit, rows: Math.ceil(count / fit) };
+    }
     if (layouts[count]) {
       return layouts[count];
     }
@@ -152,8 +160,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   getGridColumn(idx: number): string {
-    // One column on phones: a span here would add implicit columns and squeeze the windows.
-    if (this.isMobile()) return 'auto';
+    if (this.isMobile() || this.showLuna()) return 'auto';
     const count = this.openWindows().length;
     const cols = this.gridCols();
     const lastRowStart = this.lastRowStartIndex();
@@ -176,7 +183,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   syncView(): void {
     this.view.set(viewFromPath(location.pathname));
-    const titles: Record<View, string> = { desktop: 'ladyluh ~ $', store: 'ladyluh ~/store $', vpm: 'ladyluh ~/vpm $' };
+    const titles: Record<View, string> = { desktop: 'ladyluh ~ $', store: 'ladyluh ~/store $', vpm: 'ladyluh ~/vpm $', notfound: 'ladyluh ~ $ 404' };
     document.title = titles[this.view()];
     const anchor = location.hash.slice(1);
     setTimeout(() => {
@@ -215,7 +222,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.stopAscii?.();
   }
 
-  // Old client links (ladyluh.dev/#commissions) now go to the store page.
   openFromHash(): void {
     if (typeof window === 'undefined' || window.location.hash !== '#commissions') return;
     history.replaceState(null, '', '/store#commissions');
@@ -234,7 +240,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   toggleWindow(id: string): void {
     if (this.view() !== 'desktop') {
       navigate('/');
-      if (this.windows()[id].isOpen) { this.activeWindowId.set(id); return; }
+      if (this.windows()[id].isOpen && !this.windows()[id].minimized) { this.activeWindowId.set(id); return; }
     }
     this.windows.update(windows => {
       const w = windows[id];
@@ -283,6 +289,21 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   minimizeWindow(event: MouseEvent, id: string): void {
     event.stopPropagation();
+    const tile = document.getElementById(id);
+    const target = document.querySelector<HTMLElement>(`header [data-window="${CSS.escape(id)}"]`);
+    if (tile && target && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const from = tile.getBoundingClientRect();
+      const to = target.getBoundingClientRect();
+      const outline = document.createElement('div');
+      outline.style.cssText = `position:fixed;pointer-events:none;z-index:10001;border:1px solid #b8c6d9;
+        background:#1d243060;left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px`;
+      document.body.append(outline);
+      const flight = outline.animate([
+        {opacity:.8},
+        {left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px',opacity:.25}
+      ], {duration:320,easing:'cubic-bezier(.25,.7,.25,1)'});
+      flight.onfinish = flight.oncancel = () => outline.remove();
+    }
     this.windows.update(windows => {
       windows[id].minimized = true;
       return { ...windows };
@@ -321,6 +342,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onDragStart(event: MouseEvent, id: string): void {
     event.preventDefault();
+    window.dispatchEvent(new Event('luna-drag'));
     this.draggingWindowId.set(id);
     this.dragX.set(event.clientX);
     this.dragY.set(event.clientY);
@@ -368,6 +390,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   onResize(): void {
     if (typeof window !== 'undefined') {
       this.isMobile.set(window.innerWidth < 768);
+      this.viewportWidth.set(window.innerWidth);
     }
 
   }

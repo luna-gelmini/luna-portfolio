@@ -1,3 +1,4 @@
+import { MascotComponent } from './components/ui/mascot.component';
 import { AfterViewInit, ChangeDetectionStrategy, Component, computed, OnDestroy, OnInit, signal } from '@angular/core';
 import { loadVpm, VpmPackage } from './vpm-feed';
 import { navigate } from './nav';
@@ -6,16 +7,29 @@ import { STORE } from './data/portfolio.data';
 
 const FEATURED = 'dev.ladyluh.questkit';
 
-// /store view: commission prices, shop items and the free VPM tools.
 @Component({
   selector: 'app-store-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommissionsComponent],
+  imports: [CommissionsComponent, MascotComponent],
+  styles: [`
+    :host {display:block}
+    @media(max-width:699px) {
+      main {padding-top:calc(min(74vw,580px) / 2.5 + 8px)}
+      fieldset.active {position:relative;overflow:visible}
+      fieldset.active > legend {margin-left:auto;margin-right:8px}
+    }
+    @media(min-width:700px) and (min-height:500px) {
+      main {padding-top:clamp(150px,21vw,252px);max-width:min(56rem,76vw)}
+      fieldset.active {position:relative;background:#0a0d12;overflow:visible;padding-left:36px;padding-top:8px}
+      fieldset.active > legend {margin-left:auto;margin-right:12px}
+    }
+  `],
   template: `
       <main class="max-w-4xl mx-auto px-4 py-8 space-y-8 pb-4">
         <fieldset id="commissions" class="tui active bg-[#0a0d12]/95 md:bg-[#0a0d12]/70 px-4 md:px-6 pb-5">
           <legend class="bg-silver-300 text-black text-xs font-bold">[ ~/commissions.md ]</legend>
+          <app-mascot class="dock lounging" mode="store"></app-mascot>
           <div class="mt-2"><app-commissions email="contact@ladyluh.dev"></app-commissions></div>
         </fieldset>
 
@@ -76,7 +90,7 @@ export class StoreComponent implements OnInit, AfterViewInit, OnDestroy {
   others = computed(() => this.free().filter(p => p.id !== FEATURED));
 
   async ngOnInit() {
-    try { this.free.set(await loadVpm()); } catch { /* the /vpm link still works */ }
+    try { this.free.set(await loadVpm()); } catch { }
   }
 
   ngAfterViewInit(): void {

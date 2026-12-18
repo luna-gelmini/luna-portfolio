@@ -5,22 +5,27 @@
     "installCommand": "npm install --legacy-peer-deps",
     "headers": [
         {
-            "source": "/(.*).(jpg|jpeg|png|svg|ico|webp|js|css|woff|woff2)",
+            "source": "/(.*).(js|css|woff|woff2)",
             "headers": [
                 {
                     "key": "Cache-Control",
                     "value": "public, max-age=31536000, immutable"
                 }
             ]
+        },
+        {
+            "source": "/(.*).(jpg|jpeg|png|svg|ico|webp|webm)",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=86400, stale-while-revalidate=604800"
+                }
+            ]
         }
     ],
     "rewrites": [
         {
-            "source": "/store",
-            "destination": "/index.html"
-        },
-        {
-            "source": "/vpm",
+            "source": "/((?!.*\\.).*)",
             "destination": "/index.html"
         }
     ]

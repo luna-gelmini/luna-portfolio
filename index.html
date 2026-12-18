@@ -9,11 +9,9 @@
   <link rel="icon" type="image/png" href="/favicon-32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-  <!-- SEO -->
   <meta name="description" content="Freelance software engineer. Free VRChat tools and avatar commissions.">
   <meta name="author" content="Luna Gelmini">
 
-  <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ladyluh.dev/">
   <meta property="og:site_name" content="ladyluh.dev">
@@ -24,18 +22,15 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Luna Gelmini, freelance software engineer: VRChat tools and avatar commissions">
 
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ladyluh ~ $">
   <meta name="twitter:description" content="Freelance software engineer. Free VRChat tools and avatar commissions.">
   <meta name="twitter:image" content="https://ladyluh.dev/og.png">
 
-  <!-- Theme -->
   <meta name="theme-color" content="#0a0d12">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    // One "silver phosphor" colour: the old pink/purple/indigo classes all map to it.
     (function () {
       var silver = { 50: '#f2f6fb', 100: '#e3eaf3', 200: '#cdd8e6', 300: '#b8c6d9', 400: '#a2b3ca', 500: '#8597b0', 600: '#687a93', 700: '#4d5c72', 800: '#323d4e', 900: '#1d2430', 950: '#11151c' };
       tailwind.config = { theme: { extend: { colors: { pink: silver, purple: silver, indigo: silver, silver: silver } } } };
@@ -84,7 +79,6 @@
       z-index: -1;
     }
 
-    /* For the blinking cursor effect */
     .blinking-cursor {
       font-weight: 500;
       animation: blink 1s step-end infinite;
@@ -145,7 +139,6 @@
       transform: translateY(-2px);
     }
 
-    /* Custom Scrollbars - Cyberpunk Style */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -168,13 +161,11 @@
       background: transparent;
     }
 
-    /* Firefox scrollbar */
     * {
       scrollbar-width: thin;
       scrollbar-color: #4d5c72 transparent;
     }
 
-    /* Terminal look: square corners, no glass, no glow, no gradients, mono everywhere. */
     *, *::before, *::after {
       border-radius: 0 !important;
       box-shadow: none !important;
@@ -183,14 +174,78 @@
       font-family: 'Fira Code', monospace !important;
     }
     [class*="bg-gradient-to-"] { background-image: none !important; }
-    /* Window frame with the title sitting on the top border, like a TUI panel. */
     fieldset.tui { border: 1px solid #323d4e; min-width: 0; }
     fieldset.tui.active { border-color: #b8c6d9; }
     fieldset.tui > legend { padding: 0 6px; margin-left: 10px; }
     body { text-shadow: 0 0 5px rgba(184, 198, 217, 0.18); }
     .phosphor { text-shadow: 0 0 6px rgba(184, 198, 217, 0.35); }
-    .window-tile { animation: window-open 0.15s steps(3) forwards; }
+    .window-tile { animation: crt-on 0.42s cubic-bezier(.2,.8,.2,1) both; }
+    .window-tile:nth-child(2) { animation-delay: .06s; }
+    .window-tile:nth-child(3) { animation-delay: .12s; }
+    .window-tile:nth-child(4) { animation-delay: .18s; }
+    .window-tile:nth-child(5) { animation-delay: .24s; }
+    @keyframes crt-on {
+      0% { clip-path: inset(49.5% 0 49.5% 0); opacity: .2; filter: brightness(2.4); }
+      35% { clip-path: inset(49.5% 0 49.5% 0); opacity: 1; filter: brightness(2.4); }
+      70% { clip-path: inset(0 0 0 0); filter: brightness(1.3); }
+      100% { clip-path: inset(0 0 0 0); opacity: 1; filter: none; }
+    }
+    app-store-page, app-vpm-page, app-not-found-page, main > .grid { animation: page-in .38s ease-out both; }
+    @keyframes page-in {
+      from { opacity: 0; transform: translateY(8px); filter: blur(2px) brightness(1.6); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    .typing-cursor { display: inline-block; width: .6em; background: #b8c6d9; color: transparent; animation: blink 1s step-end infinite; margin-left: 1px; }
+    @media (prefers-reduced-motion: reduce) {
+      .window-tile, app-store-page, app-vpm-page, app-not-found-page, main > .grid { animation: none; }
+    }
   </style>
+  <script>
+    (function () {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var seen = new WeakSet();
+      function type(p) {
+        seen.add(p);
+        var nodes = [], node = p.firstChild;
+        while (node && !(node.nodeType === 1 && node.textContent === 'luna@ladyluh')) node = node.nextSibling;
+        if (!node) return;
+        for (var n = node.nextSibling; n; n = n.nextSibling) nodes.push(n);
+        var parts = nodes.map(function (n) {
+          if (n.nodeType === 3) { var t = n.textContent; n.textContent = ''; return { n: n, t: t }; }
+          if (n.nodeType === 1) { n.style.visibility = 'hidden'; }
+          return { n: n };
+        });
+        var cursor = document.createElement('span');
+        cursor.className = 'typing-cursor';
+        cursor.textContent = '_';
+        p.appendChild(cursor);
+        var i = 0, c = 0, prompt = 0;
+        function step() {
+          if (!p.isConnected) return;
+          if (prompt < 5) { prompt++; return setTimeout(step, 45); }
+          while (i < parts.length && parts[i].t === undefined) { parts[i].n.style.visibility = ''; i++; c = 0; }
+          if (i >= parts.length) { setTimeout(function () { cursor.remove(); }, 1400); return; }
+          var part = parts[i];
+          c++;
+          part.n.textContent = part.t.slice(0, c);
+          if (c >= part.t.length) { i++; c = 0; }
+          setTimeout(step, 22 + Math.random() * 38);
+        }
+        step();
+      }
+      function scan(root) {
+        (root.querySelectorAll ? root.querySelectorAll('p') : []).forEach(function (p) {
+          if (seen.has(p)) return;
+          var first = p.querySelector('span');
+          if (first && first.textContent === 'luna@ladyluh' && p.firstElementChild === first) type(p);
+        });
+      }
+      new MutationObserver(function (records) {
+        records.forEach(function (r) { r.addedNodes.forEach(function (n) { if (n.nodeType === 1) { scan(n); if (n.tagName === 'P') scan(n.parentNode); } }); });
+      }).observe(document.documentElement, { childList: true, subtree: true });
+      addEventListener('DOMContentLoaded', function () { scan(document); });
+    })();
+  </script>
   <script type="importmap">
 {
   "imports": {

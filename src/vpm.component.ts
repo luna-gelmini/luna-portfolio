@@ -1,15 +1,25 @@
+import { MascotComponent } from './components/ui/mascot.component';
 import { AfterViewInit, ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { VPM_URL } from './data/portfolio.data';
 import { loadVpm, VpmPackage } from './vpm-feed';
 
 @Component({
   selector: 'app-vpm-page',
-  standalone: true,
+  standalone: true, imports: [MascotComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [`
+    :host {display:block}
+    @media(min-width:1100px) and (min-height:650px) {
+      main {padding-top:clamp(124px,10vw,155px);max-width:min(56rem,76vw)}
+      fieldset.active {position:relative;background:#0a0d12;overflow:visible;padding-left:36px;padding-top:8px;min-height:clamp(138px,11.7vw,175px)}
+      fieldset.active > legend {margin-left:clamp(158px,14vw,214px)}
+    }
+  `],
   template: `
       <main class="max-w-4xl mx-auto px-4 py-8 space-y-8 pb-4 text-xs md:text-sm">
         <fieldset class="tui active bg-[#0a0d12]/95 md:bg-[#0a0d12]/70 px-4 pb-4">
           <legend class="bg-silver-300 text-black text-xs font-bold">[ ~/readme.md ]</legend>
+          <app-mascot class="dock" mode="vpm"></app-mascot>
           <p class="text-silver-600 mt-2"><span class="text-silver-300">luna&#64;ladyluh</span>:~$ cat readme.md</p>
           <p class="text-silver-200 mt-2 leading-relaxed">free unity tools for vrchat avatars. add the listing to the vrchat creator companion once, and it installs and updates them for you.</p>
           <div class="mt-3 flex flex-wrap items-center gap-2">

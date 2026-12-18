@@ -1,6 +1,5 @@
 import { Component, ChangeDetectionStrategy, Input, OnDestroy, OnInit, signal } from '@angular/core';
 
-// neofetch-style card with a howling wolf.
 const WOLF = String.raw`
                      .
                     / V\

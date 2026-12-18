@@ -29,7 +29,7 @@ import { CommonModule } from '@angular/common';
         <div class="flex items-center space-x-1 p-1 border border-silver-800 overflow-x-auto min-w-0 max-w-full scrollbar-hide">
           <ng-container *ngIf="currentWorkspace === 'dev'">
             @for (id of devWindows; track id) {
-            <button (click)="toggleWindow.emit(id)"
+            <button [attr.data-window]="id" (click)="toggleWindow.emit(id)"
               class="group relative px-3 py-1.5 md:px-3 md:py-1 text-[10px] md:text-xs font-mono rounded-sm transition-all duration-200 flex-shrink-0"
               [class.bg-silver-300]="view === 'desktop' && windows[id]?.isOpen && !windows[id]?.minimized" [class.text-black]="view === 'desktop' && windows[id]?.isOpen && !windows[id]?.minimized"
               [class.outline]="windows[id]?.minimized" [class.outline-1]="windows[id]?.minimized" [class.outline-silver-600]="windows[id]?.minimized"
