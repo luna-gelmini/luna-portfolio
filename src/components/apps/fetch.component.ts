@@ -76,7 +76,6 @@ export class FetchComponent implements OnInit, OnDestroy {
       ['Editor', 'neovim'],
       ['Theme', 'lappland-silver [dark]'],
       ['Langs', 'C++, C#, Rust, Python, TS'],
-      ['Into', 'reverse engineering, vrchat, firmware'],
       ['Local time', this.currentTime || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })],
     ]);
   }
