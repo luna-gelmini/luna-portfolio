@@ -132,7 +132,7 @@ export const POEMS: Poem[] = [
 
 export const COMMISSIONS = {
   // Discord username shown under the request button; leave empty to hide the line.
-  discord: '',
+  discord: '@ketamiiaa',
   prices: [
     { name: 'pc setup + upload', price: '$20' },
     { name: 'quest version', price: '+$20' },
@@ -142,6 +142,6 @@ export const COMMISSIONS = {
     { name: 'ripped avatars', price: 'from $30' },
     { name: 'other stuff', price: 'just ask!' },
   ],
-  ripNote: "rips usually come in completely broken, so they take way longer. i fix them with tools i made myself, that's why they cost more. i'm not responsible for where the model came from or its license, you're the one uploading it.",
+  ripNote: "rips usually come in completely broken, so they take way longer. i fix them with tools i made myself, that's why they cost more. i'm not responsible for where the model came from or its license, it will be linked to your account.",
   payment: "stripe link. tell me what you want and i'll give you the total before i start.",
 };
