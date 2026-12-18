@@ -9,11 +9,11 @@ import { CommonModule } from '@angular/common';
   template: `
     <header class="fixed top-0 left-0 right-0 z-[10000] bg-[#0a0d12] border-b border-silver-800 flex-shrink-0 h-10 md:h-12">
       <div class="w-full h-full px-2 md:px-4 flex items-center justify-between gap-2">
-        <div class="hidden md:flex font-mono text-xs md:text-sm text-pink-400/90 items-center gap-4">
-          <div class="flex items-center gap-2">
+        <div class="flex font-mono text-xs md:text-sm text-pink-400/90 items-center gap-4 flex-shrink-0">
+          <a href="/" title="portfolio" class="flex items-center gap-2 px-1 hover:bg-silver-300 hover:text-black">
             <span class="text-purple-500">➜</span>
-            <span>luna&#64;ladyluh</span>
-          </div>
+            <span class="hidden md:inline">luna&#64;ladyluh</span>
+          </a>
 
           <div *ngIf="isPoetryEnabled" class="hidden md:flex items-center border border-silver-800 p-0.5 ml-4">
             <button (click)="setWorkspace.emit('dev')" class="px-2 py-0.5 text-[10px] font-bold transition-all rounded"
