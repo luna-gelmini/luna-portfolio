@@ -8,7 +8,7 @@ import { LowerCasePipe } from '@angular/common';
   imports: [LowerCasePipe],
   template: `
     <div class="text-xs md:text-sm">
-      <p class="text-silver-600"><span class="text-silver-300">luna&#64;ladyluh</span>:~$ ls -l ~/projects</p>
+      <p class="text-silver-600"><span class="text-silver-300">luna&#64;ladyluh</span>:~$ ls ~/projects</p>
       @if (loading()) {
         <p class="text-silver-500 mt-2">fetching from github<span class="blinking-cursor">_</span></p>
       } @else if (error()) {
@@ -17,14 +17,15 @@ import { LowerCasePipe } from '@angular/common';
         <p class="text-silver-600 mt-1">total {{ projects().length }}</p>
         @for (project of projects(); track project.title) {
         <a [href]="project.url" target="_blank" rel="noopener noreferrer"
-          class="group block py-1.5 border-b border-dashed border-silver-900 hover:bg-silver-300 hover:text-black">
+          class="group block px-2 -mx-2 py-3 border-b border-silver-900 hover:bg-silver-300 hover:text-black">
           <div class="flex gap-3 items-baseline">
-            <span class="text-silver-600 group-hover:text-black hidden md:inline">drwxr-xr-x</span>
-            <span class="font-bold text-silver-100 group-hover:text-black">{{ project.title }}/</span>
-            <span class="text-silver-500 group-hover:text-black">{{ project.type | lowercase }}</span>
-            @if (project.stars > 0) { <span class="text-silver-500 group-hover:text-black">★{{ project.stars }}</span> }
+            <span class="font-bold text-silver-100 group-hover:text-black">{{ project.title }}</span>
+            @if (project.stars > 0) { <span class="text-silver-400 group-hover:text-black">★{{ project.stars }}</span> }
+            <span class="ml-auto text-silver-500 group-hover:text-black">{{ project.type | lowercase }}</span>
           </div>
-          <div class="text-silver-500 group-hover:text-black pl-0 md:pl-[6.5rem] truncate"># {{ project.desc || 'no description' }}</div>
+          @if (project.desc) {
+          <p class="text-silver-300 group-hover:text-black mt-1 leading-relaxed">{{ project.desc }}</p>
+          }
         </a>
         }
       }

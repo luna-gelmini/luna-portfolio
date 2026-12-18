@@ -52,7 +52,6 @@ export class FetchComponent implements OnInit, OnDestroy {
   wolf = WOLF;
   palette = ['#0a0d12', '#1d2430', '#323d4e', '#4d5c72', '#687a93', '#8597b0', '#a2b3ca', '#cdd8e6', '#f2f6fb'];
   rows = signal<[string, string][]>([]);
-  private start = Date.now();
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
@@ -69,14 +68,10 @@ export class FetchComponent implements OnInit, OnDestroy {
   }
 
   private update(): void {
-    const s = Math.floor((Date.now() - this.start) / 1000);
-    const uptime = s < 60 ? s + ' secs' : Math.floor(s / 60) + ' mins, ' + (s % 60) + ' secs';
     this.rows.set([
       ['Name', this.developerName],
       ['Role', 'software engineer'],
-      ['OS', 'NixOS x86_64'],
       ['Host', 'ladyluh.dev'],
-      ['Uptime', uptime],
       ['Shell', 'fish'],
       ['Editor', 'neovim'],
       ['Theme', 'lappland-silver [dark]'],
