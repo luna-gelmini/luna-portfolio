@@ -74,8 +74,6 @@ export class FetchComponent implements OnInit, OnDestroy {
       ['Host', 'ladyluh.dev'],
       ['Shell', 'fish'],
       ['Editor', 'neovim'],
-      ['Theme', 'lappland-silver [dark]'],
-      ['Langs', 'C++, C#, Rust, Python, TS'],
       ['Local time', this.currentTime || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })],
     ]);
   }
