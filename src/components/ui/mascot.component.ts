@@ -23,6 +23,7 @@ import { Component, ElementRef, AfterViewInit, OnDestroy, inject, Input, HostLis
     @media(min-width:1100px) and (min-height:650px) {
       :host(.dock) {display:block;position:absolute;left:0;top:-8px;width:clamp(350px,31vw,460px);height:auto;aspect-ratio:1/.927;pointer-events:none}
       :host(.dock) .stage {width:100%;transform:translate(-29.2%,-50.16%)}
+      :host(.dock) .stage.side {transform:translate(-62.85%,-51%)}
       :host(.dock) section {display:none}
       :host(.dock) canvas:first-child {clip-path:polygon(0 0,100% 0,100% 46.5%,29.2% 46.5%,29.2% 93%,0 93%)}
       :host(.dock) button {pointer-events:auto}
@@ -44,13 +45,12 @@ import { Component, ElementRef, AfterViewInit, OnDestroy, inject, Input, HostLis
     :host(.lounging) .stage canvas:first-child {clip-path:none}
     :host(.lounging) canvas:last-child {display:none}
     button.shop {left:16%;top:35%;width:26%;height:55%}
-    button.side {left:6%;top:24%}
+    button.side {left:8%;top:28%}
     .stage.rest canvas:first-child {clip-path:inset(0 0 53.5% 0)}
     .stage.rest canvas:last-child {clip-path:inset(46.5% 22% 53.5% 29.2%)}
     .stage.side canvas:first-child {mask-image:linear-gradient(black 79%,transparent 90%)}
-    .stage.side canvas:last-child {clip-path:inset(46.5% 58% 15% 29.2%)}
-    .stage.side canvas {translate:0 -3%}
-    .stage.side canvas:first-child {clip-path:polygon(0 0,100% 0,100% 49.5%,29.2% 49.5%,29.2% 92%,0 92%)}
+    .stage.side canvas:last-child {clip-path:inset(47.28% 0 22% 62.85%)}
+    .stage.side canvas:first-child {clip-path:polygon(0 0,100% 0,100% 47.28%,62.85% 47.28%,62.85% 100%,0 100%)}
     :host(.guest) .stage {width:100%}
     :host(.guest) canvas:first-child {mask-image:linear-gradient(black 78%,transparent 92%)}
     button:disabled {cursor:default}
@@ -293,7 +293,7 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
 
   private packed = /firefox/i.test(navigator.userAgent);
   private packedNow = false;
-  private static readonly PACKED = new Set(['luna', 'boop', 'shy', 'point', 'store']);
+  private static readonly PACKED = new Set(['luna', 'boop', 'shy', 'point', 'store', 'vpm']);
   private mask = document.createElement('canvas');
 
   private applyMask(ctx: CanvasRenderingContext2D, src: CanvasImageSource, sx: number, sy: number, sw: number, sh: number, w: number, h: number) {
