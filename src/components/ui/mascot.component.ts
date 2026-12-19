@@ -140,8 +140,8 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
     this.gazeX += (2.9 * x / distance - this.gazeX) * ease;
     this.gazeY += (1.8 * y / distance - this.gazeY) * ease;
 
-    const open = Math.max(0, Math.min(1, (Math.abs(time * 30 - 70) - 4) / 3));
-    const strength = open * Math.min(1,(time-1)*5);
+    const open = Math.max(0, Math.min(1, (Math.abs(time * 30 - 33.5) - 4) / 3));
+    const strength = open * Math.max(0, Math.min(1,(time-1.3)*5));
     if (!strength || Math.hypot(this.gazeX,this.gazeY) < .05) return;
     const patch = this.eye.getContext('2d')!;
     for (const side of [-1,1]) {
