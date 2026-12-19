@@ -358,7 +358,7 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
       if ((e as DOMException)?.name === 'NotAllowedError') {
         this.still(this.pose);
         this.state = '';
-        const retry = () => { removeEventListener('pointerdown', retry); removeEventListener('keydown', retry); this.sync(); };
+        const retry = () => { removeEventListener('pointerdown', retry); removeEventListener('keydown', retry); if (this.visible && !document.hidden) this.play('enter'); };
         addEventListener('pointerdown', retry, { once: true });
         addEventListener('keydown', retry, { once: true });
         return;
