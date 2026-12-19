@@ -34,6 +34,7 @@ import { COMMISSIONS } from '../../data/portfolio.data';
           [d] {{ copied() ? 'copied! paste it in discord' : 'dm ' + data.discord + ' on discord' }}
         </button>
         <a href="mailto:{{email}}?subject=Avatar%20commission" class="text-silver-600 hover:text-silver-300">or mail {{ email }}</a>
+        <a [href]="data.kofi" target="_blank" rel="noopener" class="text-silver-600 hover:text-silver-300">ko-fi.com/luna_wolf</a>
       </div>
     </div>
   `
