@@ -353,8 +353,16 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
     if (name !== 'enter' && this.state !== 'fallback') this.snapshot();
     const id = ++this.revision;
     this.state = name;
-    const fail = () => {
+    const fail = (e?: unknown) => {
       if(id !== this.revision) return;
+      if ((e as DOMException)?.name === 'NotAllowedError') {
+        this.still(this.pose);
+        this.state = '';
+        const retry = () => { removeEventListener('pointerdown', retry); removeEventListener('keydown', retry); this.sync(); };
+        addEventListener('pointerdown', retry, { once: true });
+        addEventListener('keydown', retry, { once: true });
+        return;
+      }
       this.still(name === 'nap' ? 'nap' : this.pose);
       if(name !== 'nap') this.state = 'fallback';
     };
@@ -366,7 +374,7 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
       if (v.playbackRate !== 1 && frame.mediaTime >= loopStart) v.playbackRate = 1;
       this.frame = v.requestVideoFrameCallback(draw);
     };
-    v.onerror = fail;
+    v.onerror = () => fail();
     const looping = name === 'idle' || name === 'enter' || name === 'nap';
     const clip = name === 'wave' && this.pose !== 'luna' ? this.pose + '-wave'
       : name === 'idle' || name === 'enter' ? this.pose : name;
