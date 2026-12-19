@@ -176,7 +176,10 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
       }
       const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
       ctx.clearRect(0,0,800,320);
-      ctx.drawImage(source,0,0,800,320);
+      if (this.packedNow && source === this.video) {
+        ctx.drawImage(source,0,0,800,320,0,0,800,320);
+        this.applyMask(ctx, source, 0, 320, 800, 320, 800, 320);
+      } else ctx.drawImage(source,0,0,800,320);
       this.blend(ctx, 0, now);
       this.serialize(ctx, 800, 320);
       return;
@@ -192,6 +195,11 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
       ctx.clearRect(0,0,768,768);
       ctx.setTransform(1.6,0,0,1.6,0,0);
       ctx.drawImage(source,0,i*sw,sw,sw,0,0,480,480);
+      if (this.packedNow && source === this.video) {
+        ctx.setTransform(1,0,0,1,0,0);
+        this.applyMask(ctx, source, i * sw / 2, 2 * sw, sw / 2, sw / 2, 768, 768);
+        ctx.setTransform(1.6,0,0,1.6,0,0);
+      }
       if (!i && this.pose === 'luna' && (this.state === 'idle' || this.state === 'enter')) this.follow(ctx,time,now);
       ctx.setTransform(1,0,0,1,0,0);
       this.blend(ctx, i, now);
@@ -283,6 +291,24 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
 
   private narrow = matchMedia('(max-width: 699px)');
 
+  private packed = /firefox/i.test(navigator.userAgent);
+  private packedNow = false;
+  private static readonly PACKED = new Set(['luna', 'boop', 'shy', 'point', 'store']);
+  private mask = document.createElement('canvas');
+
+  private applyMask(ctx: CanvasRenderingContext2D, src: CanvasImageSource, sx: number, sy: number, sw: number, sh: number, w: number, h: number) {
+    if (this.mask.width !== w || this.mask.height !== h) { this.mask.width = w; this.mask.height = h; }
+    const m = this.mask.getContext('2d', { willReadFrequently: true })!;
+    m.drawImage(src, sx, sy, sw, sh, 0, 0, w, h);
+    const img = m.getImageData(0, 0, w, h), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { d[i + 3] = d[i]; }
+    m.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(this.mask, 0, 0, w, h);
+    ctx.restore();
+  }
+
   private snaps: HTMLCanvasElement[] = [];
   private fadeStart = -1;
 
@@ -322,6 +348,8 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
     }
     if (!this.visible || this.motion.matches || document.hidden || this.state === 'fallback') return;
     const v = this.video;
+    const wanted = name === 'wave' && this.pose !== 'luna' ? this.pose + '-wave' : name === 'idle' || name === 'enter' ? this.pose : name;
+    if (this.packed && !MascotComponent.PACKED.has(wanted)) { if (name === 'enter' || name === 'idle') this.still(this.pose); return; }
     if (name !== 'enter' && this.state !== 'fallback') this.snapshot();
     const id = ++this.revision;
     this.state = name;
@@ -354,7 +382,8 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
       v.currentTime = loopStart;
       void v.play().catch(fail);
     };
-    v.src = '/mascot/' + clip + '.webm';
+    this.packedNow = this.packed;
+    v.src = '/mascot/' + clip + (this.packed ? '-p' : '') + '.webm';
     v.playbackRate = name === 'enter' && clip === 'luna' ? .6 : 1;
     if(name === 'idle') v.currentTime = loopStart;
     this.frame = v.requestVideoFrameCallback(draw);
