@@ -50,7 +50,7 @@ import { Component, ElementRef, AfterViewInit, OnDestroy, inject, Input, HostLis
     .stage.rest canvas:first-child {clip-path:inset(0 0 53.5% 0)}
     .stage.rest canvas:last-child {clip-path:inset(46.5% 22% 53.5% 29.2%)}
     .stage.side canvas:first-child {mask-image:linear-gradient(black 79%,transparent 90%)}
-    .stage.side canvas:last-child {clip-path:inset(47.28% 0 22% 62.85%)}
+    .stage.side canvas:last-child {display:none}
     .stage.side canvas:first-child {clip-path:polygon(0 0,100% 0,100% 47.28%,62.85% 47.28%,62.85% 100%,0 100%)}
     :host(.guest) .stage {width:100%}
     :host(.guest) canvas:first-child {mask-image:linear-gradient(black 78%,transparent 92%)}
@@ -220,7 +220,14 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
       const g = (now - this.glitchAt) / 650;
       if (g < 0) return;
       if (g >= 1) { this.glitchAt = 0; this.glitchBand = null; return; }
-      if (!this.glitchBand) this.glitchBand = [Math.random() * .8, .08 + Math.random() * .22];
+      if (!this.glitchBand) {
+        const d = ctx.getImageData(0, 0, w, h).data;
+        let top = -1, bottom = 0;
+        for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) if (d[(y * w + x) * 4 + 3] > 40) { if (top < 0) top = y; bottom = y; break; }
+        if (top < 0) return;
+        const bh = .06 + Math.random() * .12, t = top / h, span = Math.max(0, (bottom - top) / h - bh);
+        this.glitchBand = [t + Math.random() * span, bh];
+      }
       return this.glitch(ctx, w, h, g, now);
     }
     const k = w === 768 ? 1.6 : 1, cw = Math.round(8 * k), ch = Math.round(12 * k);
@@ -380,7 +387,7 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
     const looping = name === 'idle' || name === 'enter' || name === 'nap';
     const clip = name === 'wave' && this.pose !== 'luna' ? this.pose + '-wave'
       : name === 'idle' || name === 'enter' ? this.pose : name;
-    const native = clip === 'store';
+    const native = clip === 'store' || clip === 'vpm';
     const loopStart = native ? 0 : clip === 'luna' ? 2 : clip === 'nap' ? 5 / 30 : 25 / 30;
     v.loop = native && looping;
     if (native && looping) this.state = 'idle';
