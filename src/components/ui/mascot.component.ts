@@ -5,14 +5,14 @@ import { Component, ElementRef, AfterViewInit, OnDestroy, inject, Input, HostLis
   standalone: true,
   template: `
     <div class="stage" [class.reading]="mode === 'poetry'">
-      <canvas width="480" height="480" aria-hidden="true"></canvas>
+      <canvas width="768" height="768" aria-hidden="true"></canvas>
       <button [class.side]="mode === 'vpm'" [class.shop]="mode === 'store'" [disabled]="motion.matches" aria-label="Boop Luna" (click)="boop()" (pointerenter)="hoverStart()" (pointerleave)="hoverEnd()"></button>
       <section aria-label="Luna" (pointerenter)="pointAt()">
         <small>~/luna.md</small>
         <strong>hi, i'm Luna.</strong>
         <div><a href="/store">commissions</a> · <a href="/vpm">tools</a></div>
       </section>
-      <canvas width="480" height="480" aria-hidden="true"></canvas>
+      <canvas width="768" height="768" aria-hidden="true"></canvas>
     </div>
   `,
   styles: [`
@@ -149,7 +149,8 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
       const py = cy + side * 5;
       patch.setTransform(2,0,0,2,18,12);
       patch.clearRect(-9,-6,18,12);
-      patch.drawImage(this.video,-px+this.gazeX,-py+this.gazeY);
+      const vs = (this.video.videoWidth || 480) / 480;
+      patch.drawImage(this.video,-px+this.gazeX,-py+this.gazeY,this.video.videoWidth / vs,this.video.videoHeight / vs);
       patch.globalCompositeOperation = 'destination-in';
       patch.rotate(.32);
       patch.scale(7,3.8);
@@ -185,11 +186,16 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
     stage.classList.toggle('side',this.mode === 'vpm');
     this.host.nativeElement.querySelectorAll('canvas').forEach((canvas,i) => {
       const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-      ctx.clearRect(0,0,480,480);
-      ctx.drawImage(source,0,i*480,480,480,0,0,480,480);
+      const src = source as HTMLVideoElement & HTMLImageElement;
+      const sw = src.videoWidth || src.naturalWidth || 480;
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,768,768);
+      ctx.setTransform(1.6,0,0,1.6,0,0);
+      ctx.drawImage(source,0,i*sw,sw,sw,0,0,480,480);
       if (!i && this.pose === 'luna' && (this.state === 'idle' || this.state === 'enter')) this.follow(ctx,time,now);
+      ctx.setTransform(1,0,0,1,0,0);
       this.blend(ctx, i, now);
-      this.serialize(ctx, 480, 480);
+      this.serialize(ctx, 768, 768);
     });
   }
 
@@ -208,10 +214,10 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
       if (!this.glitchBand) this.glitchBand = [Math.random() * .8, .08 + Math.random() * .22];
       return this.glitch(ctx, w, h, g, now);
     }
-    const cw = 8, ch = 12;
+    const k = w === 768 ? 1.6 : 1, cw = Math.round(8 * k), ch = Math.round(12 * k);
     const data = ctx.getImageData(0, 0, w, h).data;
     const chars = '01<>/{}*#$%&=+;:~';
-    ctx.font = '11px "Fira Code", monospace';
+    ctx.font = `${Math.round(11 * k)}px "Fira Code", monospace`;
     ctx.textBaseline = 'top';
     for (let y = 0; y < h; y += ch)
       for (let x = 0; x < w; x += cw) {
@@ -236,9 +242,9 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
 
   private glitch(ctx: CanvasRenderingContext2D, w: number, h: number, g: number, now: number) {
     const [b0, bh] = this.glitchBand!;
-    const cw = 8, ch = 12, chars = '01<>/{}*#$%&=+;:~';
+    const k = w === 768 ? 1.6 : 1, cw = Math.round(8 * k), ch = Math.round(12 * k), chars = '01<>/{}*#$%&=+;:~';
     const data = ctx.getImageData(0, 0, w, h).data;
-    ctx.font = '11px "Fira Code", monospace';
+    ctx.font = `${Math.round(11 * k)}px "Fira Code", monospace`;
     ctx.textBaseline = 'top';
     const shift = Math.round((Math.random() - .5) * 10 * (1 - g));
     for (let y = 0; y < h; y += ch) {
