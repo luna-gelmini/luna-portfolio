@@ -16,6 +16,7 @@ import { Component, ElementRef, AfterViewInit, OnDestroy, inject, Input, HostLis
     </div>
   `,
   styles: [`
+    :host(.blocked) canvas {visibility:hidden}
     :host {display:grid;place-items:end;container-type:size;min-width:0;min-height:0}
     .stage {position:relative;width:min(100cqw,107cqh);aspect-ratio:1/.927;container-type:inline-size}
     button {position:absolute;top:13%;left:34%;width:28%;height:33%;border-radius:50%;cursor:pointer;background:transparent}
@@ -356,9 +357,10 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
     const fail = (e?: unknown) => {
       if(id !== this.revision) return;
       if ((e as DOMException)?.name === 'NotAllowedError') {
-        this.still(this.pose);
+        const el = this.host.nativeElement;
+        el.classList.add('blocked');
         this.state = '';
-        const retry = () => { removeEventListener('pointerdown', retry); removeEventListener('keydown', retry); if (this.visible && !document.hidden) this.play('enter'); };
+        const retry = () => { removeEventListener('pointerdown', retry); removeEventListener('keydown', retry); el.classList.remove('blocked'); if (this.visible && !document.hidden) this.play('enter'); };
         addEventListener('pointerdown', retry, { once: true });
         addEventListener('keydown', retry, { once: true });
         return;
