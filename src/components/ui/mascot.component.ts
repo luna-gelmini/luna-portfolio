@@ -122,6 +122,8 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
 
   private follow(ctx: CanvasRenderingContext2D, time: number, now: number) {
     if (time < 1 || this.motion.matches) return;
+    const f = time * 30;
+    if (f > 150) time = (300 - f) / 30;
     const dt = Math.min(80, now - this.lastFrame);
     this.lastFrame = now;
     const phase = (time - 1.2) * Math.PI * 2 / 3;
@@ -174,6 +176,7 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
       const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
       ctx.clearRect(0,0,800,320);
       ctx.drawImage(source,0,0,800,320);
+      this.blend(ctx, 0, now);
       this.serialize(ctx, 800, 320);
       return;
     }
@@ -185,6 +188,7 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
       ctx.clearRect(0,0,480,480);
       ctx.drawImage(source,0,i*480,480,480,0,0,480,480);
       if (!i && this.pose === 'luna' && (this.state === 'idle' || this.state === 'enter')) this.follow(ctx,time,now);
+      this.blend(ctx, i, now);
       this.serialize(ctx, 480, 480);
     });
   }
@@ -273,6 +277,37 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
 
   private narrow = matchMedia('(max-width: 699px)');
 
+  private snaps: HTMLCanvasElement[] = [];
+  private fadeStart = -1;
+
+  private snapshot() {
+    this.snaps = [...this.host.nativeElement.querySelectorAll('canvas')].map(c => {
+      const copy = document.createElement('canvas');
+      copy.width = c.width; copy.height = c.height;
+      copy.getContext('2d')!.drawImage(c, 0, 0);
+      return copy;
+    });
+    this.fadeStart = 0;
+  }
+
+  private blend(ctx: CanvasRenderingContext2D, i: number, now: number) {
+    if (this.fadeStart < 0 || !this.snaps[i]) return;
+    if (!this.fadeStart) this.fadeStart = now;
+    const t = (now - this.fadeStart) / 260;
+    if (t >= 1) { this.fadeStart = -1; this.snaps = []; return; }
+    ctx.save();
+    ctx.globalAlpha = 1 - t * t * (3 - 2 * t);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.drawImage(this.snaps[i], 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = 1 - t * t * (3 - 2 * t);
+    ctx.drawImage(this.snaps[i], 0, 0);
+    ctx.restore();
+  }
+
   private play(name: string) {
     if (name === 'enter') this.serialStart = 0;
     if (this.mode === 'store' && this.narrow.matches) {
@@ -281,6 +316,7 @@ export class MascotComponent implements AfterViewInit, OnDestroy {
     }
     if (!this.visible || this.motion.matches || document.hidden || this.state === 'fallback') return;
     const v = this.video;
+    if (name !== 'enter' && this.state !== 'fallback') this.snapshot();
     const id = ++this.revision;
     this.state = name;
     const fail = () => {
